@@ -1,0 +1,5 @@
+# MBTI 이슈 브리핑 — robots.txt
+User-agent: *
+Allow: /
+
+Sitemap: https://iamdokee-hub.github.io/mbti-briefing/sitemap.xml
