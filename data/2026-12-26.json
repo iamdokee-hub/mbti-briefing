@@ -1,6 +1,10 @@
 {
   "date": "2026-12-26",
   "siteBase": "https://iamdokee-hub.github.io/mbti-briefing",
+  "hero": {
+    "line1": "서울 아파트값 4주 연속 하락 · 세관신고 사이트 86만 명 유출 우려",
+    "line2": "오늘의 T/F 2택 · 새벽 6시 반부터 머랭롤 줄 섰다는 친구, 내 첫 반응은?"
+  },
   "audio": {
     "dir": "audio/2026-12-26/",
     "intro": "intro.mp3",

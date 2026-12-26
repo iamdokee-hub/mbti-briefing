@@ -1,4 +1,4 @@
-# MBTI 이슈 브리핑 — 정적 웹 (2026-12-26 샘플 · 안 A 반영)
+# MBTI 이슈 브리핑 — 정적 웹 (2026-12-26 샘플 · 안 A + 디자인 3+α 개선 안 B)
 
 하루 6건의 이슈를 MBTI 유형 한 줄과 함께 보여 주는 정적 웹입니다. 공개 저장소
 `iamdokee-hub/mbti-briefing`에 올라가 **GitHub Pages**로 배포됩니다.
@@ -8,13 +8,16 @@
 - 고정 주소 하루 합본 오디오: https://iamdokee-hub.github.io/mbti-briefing/audio/today.mp3
 - 개인정보처리방침: https://iamdokee-hub.github.io/mbti-briefing/privacy.html
 
-## 구성 (안 A)
+## 구성 (안 A + 디자인 3+α · 안 B)
 
 - 하루 6건 = **가벼운 소셜·생활 2 + 핵심 시사 2 + 유연 1~2** (가벼운 주제를 **맨 위**, 핵심 시사를 **가운데**, 유연 주제를 아래)
 - 기본 노출 3장 = 가벼운 2 + 핵심 시사 1(생활경제) → `더 보기`로 나머지 3장(핵심 시사 2 + 유연 2)
-- **오늘의 2택 투표 1개**(서버 없음 · `localStorage`만 · 가짜 집계 퍼센트 없음)
+- **오늘의 2택 투표 1개**(서버 없음 · `localStorage`만 · 가짜 집계 퍼센트 없음) — T(파랑) / F(핑크) 색 분리 + **T·F 배지와 보기 문구**를 함께 둔 버튼
+- **첫 화면 2줄 리드(`hero`)** — 1줄: 오늘의 한 줄 요약(검증된 카드에서만) · 2줄: 오늘의 T/F 질문 미리보기(→ `#poll`로 스크롤)
+- **날짜별 OG 카드 `og/YYYY-MM-DD.png`** — `scripts/make_og.py`가 날짜·질문·T/F 보기를 1200×630으로 그림(사진·로고 없음). 루트 `/`는 고정 `og-image.png`, 날짜 페이지 `/YYYY-MM-DD/`는 `og/YYYY-MM-DD.png`
 - 수집 경로: 구글 트렌드 한국 일간 RSS(`scripts/fetch_trends.py`, 무료) + 요일 테마 fallback(`data/fallback_themes.json`)
 - 고정 주소 하루 합본 오디오 **`audio/today.mp3`** (매일 아침 원자적 교체)
+- **외부 통계 도구는 연결하지 않음**(안 B): GoatCounter·Cloudflare Web Analytics·Plausible 등 스니펫 없음, `privacy.html`의 "통계 도구 미연결" 문구 그대로.
 
 ## 이 저장소에 있는 것
 
@@ -24,10 +27,11 @@ mbti-briefing/
 ├─ 2026-12-26/index.html          날짜 아카이브 (/YYYY-MM-DD/) (generate.py가 생성)
 ├─ sitemap.xml                    루트 + 날짜 페이지 + privacy.html (generate.py가 생성)
 ├─ robots.txt                     크롤러 허용 + Sitemap 주소
-├─ og-image.png                   1200×630 공유 카드 (한글 폰트 렌더 확인 완료)
+├─ og-image.png                   1200×630 고정 공유 카드 (루트 `/`용, 한글 폰트 렌더 확인 완료)
+├─ og/2026-12-26.png              1200×630 날짜별 공유 카드 — 오늘의 T/F 질문 (make_og.py가 생성)
 ├─ privacy.html                   개인정보처리방침
 ├─ .nojekyll                      GitHub Pages Jekyll 처리 건너뜀
-├─ data/2026-12-26.json           검증된 실제 기사 6건 + 16유형 한 줄(lens) + daily_poll 데이터
+├─ data/2026-12-26.json           검증된 실제 기사 6건 + 16유형 한 줄(lens) + daily_poll + hero(첫 화면 2줄 리드)
 ├─ data/fallback_themes.json      빈 날 대비 요일 테마 풀
 ├─ data/trends/2026-12-26.json    fetch_trends.py 실행 결과
 ├─ audio/
@@ -35,7 +39,8 @@ mbti-briefing/
 │  └─ 2026-12-26/*.mp3            날짜 오디오 8개 (intro + 기사 6 + outro, 약 1.14MB)
 ├─ scripts/
 │  ├─ template.html               페이지 템플릿 (CSS + JS + 오늘의 2택 투표 포함)
-│  ├─ generate.py                 data/*.json → index.html, YYYY-MM-DD/index.html, sitemap.xml (검증 fail-safe)
+│  ├─ generate.py                 data/*.json → index.html, YYYY-MM-DD/index.html, sitemap.xml, og/*.png (검증 fail-safe)
+│  ├─ make_og.py                  data/*.json → og/YYYY-MM-DD.png (1200×630, Pillow + 한글 폰트)
 │  ├─ make_audio.py               data/*.json → audio/YYYY-MM-DD/*.mp3 (8개) + audio/today.mp3 (원자적 교체)
 │  ├─ fetch_trends.py             구글 트렌드 KR 일간 RSS 후보 수집
 │  └─ verify_mvp.py               헤드리스 Chrome 검증 스크립트 (67개 체크 + 스크린샷)
@@ -43,15 +48,17 @@ mbti-briefing/
 ```
 
 `data/` · `scripts/` · `README.md` · `.github/` 는 저장소에는 있지만 **Pages 배포 산출물(`_site/`)에는 넣지 않습니다.**
-배포 산출물에는 `index.html`, `YYYY-MM-DD/index.html`, `audio/`, `og-image.png`, `privacy.html`, `sitemap.xml`, `robots.txt`, `.nojekyll` 만 들어갑니다.
+배포 산출물에는 `index.html`, `YYYY-MM-DD/index.html`, `audio/`, `og-image.png`, `og/YYYY-MM-DD.png`, `privacy.html`, `sitemap.xml`, `robots.txt`, `.nojekyll` 만 들어갑니다.
 
 ## 다시 빌드하기
 
 ```bash
 python3 scripts/fetch_trends.py --date 2026-12-26               # (선택) 오늘의 트렌드 후보 수집 → data/trends/2026-12-26.json
 python3 scripts/make_audio.py --date 2026-12-26 --force         # 날짜 오디오 8개 + audio/today.mp3 (edge-tts, ko-KR-SunHiNeural)
-python3 scripts/generate.py                                     # index.html + 2026-12-26/index.html + sitemap.xml
+python3 scripts/generate.py                                     # index.html + 2026-12-26/index.html + sitemap.xml + og/2026-12-26.png
+python3 scripts/make_og.py --date 2026-12-26                    # (단독) OG 카드만 다시 그리기 · --all 은 전체 날짜
 python3 scripts/verify_mvp.py                                   # 헤드리스 Chrome 검증 (로컬 서버)
+python3 live-check-v3/verify_v3.py local                        # v3 디자인 검증 (_site/ 하위 경로 미리보기)
 ```
 
 `generate.py`는 빌드 전에 아래를 검증하고, 하나라도 어기면 0이 아닌 코드로 멈춥니다(CI fail-safe).
@@ -62,6 +69,7 @@ python3 scripts/verify_mvp.py                                   # 헤드리스 C
 - **정치(`pol`) 기사에는 lens 금지**(16유형 공통 동일 내용), 그 밖의 카드는 16유형 lens 모두 필요
 - url·related는 https, 제목·요약에 꺾쇠(`<`, `>`) 금지
 - `daily_poll` 존재: axis `T/F` 또는 `J/P`, 옵션 정확히 2개(key 순서 일치), **문구에 퍼센트(%) 금지**
+- `hero`(선택): 있으면 `line1`·`line2` 비어 있지 않고 90자 이하, 꺾쇠 금지. 없으면 핵심 시사(eco) 제목 + 질문으로 자동 생성
 - 오디오 파일 존재: `audio/YYYY-MM-DD/intro.mp3`, 기사 6개, `outro.mp3`, `audio/today.mp3`
 - 템플릿 토큰 `{{...}}` 잔여 없음
 
@@ -69,6 +77,7 @@ python3 scripts/verify_mvp.py                                   # 헤드리스 C
 
 - `data/YYYY-MM-DD.json`의 `"siteBase"`는 `https://iamdokee-hub.github.io/mbti-briefing` 입니다.
 - 이 값으로 canonical · `og:url` · `og:image` · `twitter:image` · `sitemap.xml` 이 만들어집니다.
+- OG 이미지: 루트 `/`는 고정 `og-image.png`, 날짜 페이지 `/YYYY-MM-DD/`는 `og/YYYY-MM-DD.png` (없으면 `og-image.png` 로 자동 대체). 날짜 페이지의 `og:title`·`og:description`·`twitter:*` 도 그날의 T/F 질문·보기로 맞춥니다.
 - 페이지 안의 오디오·개인정보처리방침 링크는 **상대 경로**라서 `/mbti-briefing/` 하위 경로에서 동작합니다:
   - 루트: `audio/2026-12-26/…`, `privacy.html`
   - 날짜 페이지: `../audio/2026-12-26/…`, `../privacy.html`, `../index.html`
@@ -81,6 +90,17 @@ python3 scripts/verify_mvp.py                                   # 헤드리스 C
 - 개인정보 검사: `_site/`에서 `신명식`, `수택동`, `교문동`, `문정동`, `010-`, `1974`, `6239-9183`, `62399183` 패턴이 있으면 실패. 이메일은 `iamdokee@gmail.com`(개인정보처리방침 문의 메일)만 허용.
 - 실패하면 배포 단계가 실행되지 않아 **직전 성공 배포본**이 그대로 유지됩니다.
 - Pages 설정: 저장소 Settings → Pages → Source = **GitHub Actions**.
+
+## v3 디자인 개선 (2026-12-26 · 안 B)
+
+사용자(두키)가 노션 수첩에서 고른 **안 B — 디자인 3+α 개선만 먼저 라이브 반영 · 외부 통계 도구 미연결**:
+
+1. **날짜별 OG 카드** — `scripts/make_og.py` (Pillow, 한글 폰트 Noto Sans CJK KR) 가 1200×630 PNG를 그림. 날짜(`2026년 12월 26일 (토)`), 오늘의 T/F 질문, T(파랑)·F(핑크) 보기 카드, `MBTI 이슈 브리핑` 브랜드. 뉴스 사진·`<ht:picture>`·로고 없음. `generate.py` 가 빌드 때 자동 호출.
+2. **T/F 2택 카드** — T 파랑 / F 핑크 배경·테두리·배지, 굵은 `T`·`F` 배지 + 보기 문구 + 오른쪽 선택 원(✓), 최소 높이 62px. 버튼 아래 보상 한 줄 `골라 보면 T · F 두 쪽 해설이 열려요`(투표하면 숨김). 개인정보 안내는 1줄 + `<details>자세히</details>`. `localStorage` 키 `mbti_mvp_vote_2026-12-26`, 가짜 퍼센트 없음.
+3. **첫 화면 2줄 리드** — 날짜 헤더 바로 아래 `.lead`: 1줄 오늘의 한 줄 요약(`hero.line1`), 2줄 오늘의 T/F 질문 미리보기(`hero.line2`, `href="#poll"`). 390×844 첫 화면에 날짜·리드 전체·`읽어 주기` 버튼이 함께 보임.
+4. **작은 개선** — `MBTI 고르기` 칩을 파랑 테두리·연한 파랑 배경(44px)으로 한 단계 강조(읽어 주기보다는 보조), 카드 `flex`로 `출처` 줄을 그리드 카드 맨 아래 고정, 모바일 본문 16px·줄높이 1.6, `--quiet`를 `#5F6473`으로 올려 흰 카드/아이보리 배경 모두 AA(≥4.5:1) 충족, 터치 버튼 ≥44px.
+
+검증: `live-check-v3/verify_v3.py` (179개 체크) + 기존 `scripts/verify_mvp.py` (67/67).
 
 ## 구현 메모
 

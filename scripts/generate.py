@@ -191,7 +191,44 @@ def validate(edition: dict, path: Path, allow_missing_audio: bool) -> list[str]:
         errs.append(f"{date}: default(기본 노출) 기사는 {DEFAULT_ITEMS}건이어야 함 (현재 {defects}건)")
 
     validate_poll(edition, date, errs)
+    validate_hero(edition, date, errs)
     return errs
+
+
+def validate_hero(edition: dict, date: str, errs: list[str]) -> None:
+    """첫 화면 2줄 리드(hero) 검증 — 선택 항목. 있으면 날짜·카드와 같은 톤의 짧은 문장이어야 함."""
+    hero = edition.get("hero")
+    if hero is None:
+        return
+    if not isinstance(hero, dict):
+        errs.append(f"{date}: hero는 line1·line2를 담은 객체여야 함")
+        return
+    for field, limit in (("line1", 90), ("line2", 90)):
+        v = hero.get(field)
+        if not isinstance(v, str) or not v.strip():
+            errs.append(f"{date}: hero.{field} 누락")
+        else:
+            if re.search(r"[<>]", v):
+                errs.append(f"{date}: hero.{field}에 꺾쇠(<, >) 금지")
+            if len(v) > limit:
+                errs.append(f"{date}: hero.{field}가 너무 길음 ({len(v)}자 > {limit}자)")
+
+
+def hero_lines(edition: dict) -> tuple[str, str]:
+    """첫 화면 2줄 리드 — data의 hero 값 → 없으면 검증된 카드·투표 문구에서 만든다."""
+    hero = edition.get("hero") or {}
+    poll = edition.get("daily_poll") or {}
+    axis = poll.get("axis", "T/F")
+    line1 = str(hero.get("line1", "")).strip()
+    line2 = str(hero.get("line2", "")).strip()
+    if not line1:
+        core = next((it for it in edition.get("items", []) if it.get("category") == "eco"), None)
+        line1 = str(core.get("title", "")).strip() if core else ""
+    if not line2:
+        prompt = str(poll.get("prompt", "")).strip()
+        short = prompt if len(prompt) <= 44 else prompt[:43].rstrip() + "…"
+        line2 = f"오늘의 {axis} 2택 · {short}"
+    return line1, line2
 
 
 def validate_poll(edition: dict, date: str, errs: list[str]) -> None:
@@ -231,22 +268,27 @@ def render_poll(poll: dict) -> str:
     opts = poll.get("options") or []
     btns = []
     for o in opts:
+        key = o["key"]
+        cls = "pollopt pollopt-t" if key == "T" else "pollopt pollopt-f" if key == "F" else "pollopt"
         btns.append(
-            f'        <button type="button" class="pollopt" data-choice="{e(o["key"])}" aria-pressed="false">\n'
-            f'          <span class="pkey" aria-hidden="true">{e(o["key"])}</span>\n'
+            f'        <button type="button" class="{cls}" data-choice="{e(key)}" aria-pressed="false">\n'
+            f'          <span class="pkey" aria-hidden="true">{e(key)}</span>\n'
             f'          <span class="plbl">{e(o["label"])}</span>\n'
             f'        </button>'
         )
+    axis = poll.get("axis", "T/F")
+    k1, k2 = POLL_AXES.get(axis, ("T", "F"))
     return (
         '  <section class="poll" id="poll" aria-labelledby="pollQ">\n'
         '    <div class="pollhead">\n'
         f'      <span class="pollkicker">{e(poll["kicker"])}</span>\n'
-        '      <span class="pollhint">골라 보면 두 쪽 해설이 나와요</span>\n'
+        '      <span class="pollhint">정답 없는 1일 1질문</span>\n'
         '    </div>\n'
         f'    <h2 class="pollq" id="pollQ">{e(poll["prompt"])}</h2>\n'
         '    <div class="pollopts" id="pollOpts" role="group" aria-label="오늘의 2택 선택">\n'
         + "\n".join(btns) + "\n"
         '    </div>\n'
+        f'    <p class="pollteaser" id="pollTeaser">골라 보면 <b>{e(k1)}</b> · <b>{e(k2)}</b> 두 쪽 해설이 열려요</p>\n'
         '    <div class="pollresult" id="pollResult" role="status" aria-live="polite" hidden>\n'
         '      <p class="pollmy" id="pollMy"></p>\n'
         '      <div id="pollComments"></div>\n'
@@ -255,7 +297,13 @@ def render_poll(poll: dict) -> str:
         '        <button type="button" class="pollbtn ghost" id="pollReset">선택 바꾸기</button>\n'
         '      </div>\n'
         '    </div>\n'
-        '    <p class="pollnote">익명 집계·퍼센트 통계는 없어요. 선택은 이 기기 브라우저(localStorage)에만 저장되고, 두 해설은 가볍게 보는 MBTI 관점이에요.</p>\n'
+        '    <div class="pollfoot">\n'
+        '      <p class="pollnote">익명 집계·퍼센트 없음 · 선택은 이 기기에만 저장돼요</p>\n'
+        '      <details class="polldetail">\n'
+        '        <summary>자세히</summary>\n'
+        '        <p>선택은 이 기기 브라우저(localStorage)에만 저장되고 서버로 보내지 않아요. 두 해설은 가볍게 보는 MBTI 관점이에요.</p>\n'
+        '      </details>\n'
+        '    </div>\n'
         '  </section>'
     )
 
@@ -300,18 +348,23 @@ def render_card(it: dict) -> str:
     )
 
 
-def render_page(edition: dict, template: str, is_root: bool) -> str:
+def render_page(edition: dict, template: str, is_root: bool, og_daily: bool = False) -> str:
     date = edition["date"]
     label = edition_label(date)
     site_base = edition["siteBase"].rstrip("/")
     prefix = "" if is_root else "../"
     canonical = f"{site_base}/" if is_root else f"{site_base}/{date}/"
-    og_image = f"{site_base}/og-image.png"
+    # 루트(/)는 고정 브랜드 카드(og-image.png), 날짜 페이지는 오늘의 T/F 질문 카드(og/YYYY-MM-DD.png).
+    if not is_root and og_daily:
+        og_image = f"{site_base}/og/{date}.png"
+    else:
+        og_image = f"{site_base}/og-image.png"
 
     defaults = [it for it in edition["items"] if it.get("default") is True]
     extras = [it for it in edition["items"] if it.get("default") is not True]
     cards_html = "\n".join(render_card(it) for it in defaults + extras)
     poll_html = render_poll(edition["daily_poll"])
+    hero1, hero2 = hero_lines(edition)
 
     payload = {
         "date": date,
@@ -332,11 +385,31 @@ def render_page(edition: dict, template: str, is_root: bool) -> str:
     )
     home_link = "" if is_root else '<a href="../index.html">최신 브리핑 보기</a>'
 
+    # 공유 카드 제목·설명: 날짜 페이지는 오늘의 T/F 질문 카드(og/YYYY-MM-DD.png)와 같은 내용으로 맞춘다.
+    poll = edition["daily_poll"]
+    axis = poll.get("axis", "T/F")
+    og_title = page_title
+    og_desc = page_desc
+    og_alt = f"MBTI 이슈 브리핑 {label} — 아침 3분 오디오 · 오늘 한 줄"
+    if not is_root:
+        k1, k2 = POLL_AXES.get(axis, ("T", "F"))
+        opt_labels = {o.get("key"): o.get("label", "") for o in (poll.get("options") or [])}
+        og_title = f"MBTI 이슈 브리핑 · {label} — 오늘의 {axis} 2택"
+        og_desc = (
+            f"{poll.get('prompt', '')} {k1} · {opt_labels.get(k1, '')} / {k2} · {opt_labels.get(k2, '')}"
+        )
+        og_alt = f"MBTI 이슈 브리핑 {label} — 오늘의 {axis} 2택: {poll.get('prompt', '')}"
+
     replacements = {
         "{{PAGE_TITLE}}": e(page_title),
         "{{PAGE_DESC}}": e(page_desc),
+        "{{OG_TITLE}}": e(og_title),
+        "{{OG_DESC}}": e(og_desc),
+        "{{OG_ALT}}": e(og_alt),
         "{{CANONICAL}}": e(canonical),
         "{{OG_IMAGE}}": e(og_image),
+        "{{HERO_LINE1}}": e(hero1),
+        "{{HERO_LINE2}}": e(hero2),
         "{{EDITION_DATE}}": e(date),
         "{{EDITION_LABEL}}": e(label),
         "{{EDITION_ROOT}}": "true" if is_root else "false",
@@ -425,16 +498,41 @@ def main() -> int:
             return 1
         targets = [ed for ed in editions if ed["date"] == args.date]
 
+    # 오늘의 T/F 2택 OG 이미지(1200×630) — 날짜 페이지 og:image 로 연결된다. 실패하면 고정 og-image.png 로 대체.
+    og_dates: set[str] = set()
+    try:
+        from make_og import render_og
+    except Exception as exc:  # noqa: BLE001
+        print(f"경고: make_og 를 불러오지 못해 OG 이미지 생성을 건너뜁니다 — {exc}", file=sys.stderr)
+        render_og = None  # type: ignore[assignment]
+    if render_og is not None:
+        for ed in targets:
+            try:
+                render_og(ed)
+                og_dates.add(ed["date"])
+            except Exception as exc:  # noqa: BLE001
+                print(f"경고: {ed['date']} OG 이미지 생성 실패 — {exc}", file=sys.stderr)
+    for ed in editions:
+        if (ROOT / "og" / f"{ed['date']}.png").is_file():
+            og_dates.add(ed["date"])
+
     built: list[Path] = []
     for ed in targets:
         out_dir = ROOT / ed["date"]
         out_dir.mkdir(exist_ok=True)
         out_file = out_dir / "index.html"
-        out_file.write_text(render_page(ed, template, is_root=False), encoding="utf-8")
+        out_file.write_text(
+            render_page(ed, template, is_root=False, og_daily=ed["date"] in og_dates), encoding="utf-8"
+        )
         built.append(out_file)
+        og_file = ROOT / "og" / f"{ed['date']}.png"
+        if og_file.is_file():
+            built.append(og_file)
 
     latest = editions[-1]
-    (ROOT / "index.html").write_text(render_page(latest, template, is_root=True), encoding="utf-8")
+    (ROOT / "index.html").write_text(
+        render_page(latest, template, is_root=True, og_daily=latest["date"] in og_dates), encoding="utf-8"
+    )
     built.append(ROOT / "index.html")
 
     (ROOT / "sitemap.xml").write_text(render_sitemap(editions), encoding="utf-8")

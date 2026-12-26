@@ -3,3 +3,5 @@ previews/
 live-check/
 _site/
 .DS_Store
+live-check-v3/
+__pycache__/
