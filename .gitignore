@@ -1,0 +1,5 @@
+# 공개 저장소·Pages 산출물에서 제외 (배포는 .github/workflows/daily-briefing.yml 의 _site/ 구성이 담당)
+previews/
+live-check/
+_site/
+.DS_Store

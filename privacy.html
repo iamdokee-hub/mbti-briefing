@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F4F0E6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1536" media="(prefers-color-scheme: dark)">
+<title>개인정보처리방침 · MBTI 이슈 브리핑</title>
+<meta name="description" content="MBTI 이슈 브리핑의 개인정보처리방침 — 무로그인, 기기 내 저장(localStorage), 방문 통계, 향후 광고, AI 요약·음성 안내.">
+<link rel="canonical" href="https://iamdokee-hub.github.io/mbti-briefing/privacy.html">
+<style>
+:root{
+  --bg:#F4F0E6;--card:#FFFDF7;--line:rgba(23,26,33,.10);--ink:#171A21;--ink-2:#3D4250;--quiet:#686D7B;
+  --accent:#2451D6;--accent-ink:#FFFDF6;--ghost:rgba(23,26,33,.06);
+  --note-bg:#FBEECF;--note-ink:#6E4500;--note-line:#E3C27A;
+  --body:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#0E1536;--card:#1B2145;--line:rgba(244,240,228,.12);--ink:#F4F0E4;--ink-2:#D3D2CB;--quiet:#A9AEC2;
+    --accent:#F4F0E4;--accent-ink:#0E1536;--ghost:rgba(244,240,228,.08);
+    --note-bg:#352B10;--note-ink:#F2CF8A;--note-line:#66511E}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.7;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+.wrap{max-width:720px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 18px calc(44px + env(safe-area-inset-bottom))}
+a{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.back{display:inline-flex;align-items:center;gap:4px;min-height:44px;font-size:14.5px;text-decoration:none;color:var(--ink)}
+h1{margin:8px 0 4px;font-size:clamp(26px,7vw,34px);font-weight:800;letter-spacing:-.02em;line-height:1.25}
+.draft{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:800}
+.lead{margin:10px 0 22px;color:var(--quiet);font-size:14.5px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px 16px;margin:0 0 12px}
+h2{margin:0 0 8px;font-size:17.5px;font-weight:800;letter-spacing:-.01em;line-height:1.4}
+h2 .num{display:inline-block;margin-right:7px;color:var(--quiet);font-variant-numeric:tabular-nums}
+p{margin:0 0 8px}
+ul{margin:4px 0 8px;padding-left:20px}
+li{margin:0 0 5px}
+code{background:var(--ghost);padding:1px 6px;border-radius:6px;font-size:.88em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.note{background:var(--note-bg);color:var(--note-ink);border:1px solid var(--note-line);border-radius:12px;padding:10px 13px;font-size:13.5px;font-weight:700;line-height:1.55;margin:8px 0 2px}
+.placeholder{display:inline-block;padding:1px 8px;border-radius:7px;background:var(--ghost);border:1px dashed var(--quiet);font-weight:700}
+footer{margin-top:20px;font-size:12.5px;color:var(--quiet);line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">← 브리핑으로 돌아가기</a>
+  <h1>개인정보처리방침</h1>
+  <span class="draft">시행일 2026-12-26 · v1.0</span>
+  <p class="lead">MBTI 이슈 브리핑(이하 “서비스”)은 로그인 없이 가볍게 보는 아침 뉴스 요약 페이지입니다. 서비스가 무엇을 저장하고 무엇을 저장하지 않는지 아래에 적었습니다.</p>
+
+  <section>
+    <h2><span class="num">①</span>무로그인 · 기기 안에서만 저장</h2>
+    <p>서비스는 회원가입과 로그인이 없고, 이름·전화번호·이메일 같은 개인정보를 서버에 받지 않습니다. 쿠키도 사용하지 않습니다.</p>
+    <p>아래 항목은 이용자의 브라우저 <code>localStorage</code>에만 저장되며 서버로 전송되지 않습니다.</p>
+    <ul>
+      <li><code>mbti_type</code>, <code>mbti_source</code> — 고르거나 검사로 찾은 MBTI 유형과 그 경로</li>
+      <li><code>quiz_ei</code>, <code>quiz_sn</code>, <code>quiz_tf</code>, <code>quiz_jp</code> — 4문항 검사에서 고른 답</li>
+      <li><code>mbti_last_visit</code> — 마지막 방문 시각(재방문 확인용)</li>
+      <li><code>mbti_install_tip_dismissed</code> — 홈 화면 추가 안내를 닫았는지 여부</li>
+      <li><code>mbti_mvp_vote_YYYY-MM-DD</code> — 그날의 2택 투표에서 고른 선택(선택과 시각)</li>
+    </ul>
+    <p>이 값들은 브라우저의 사이트 데이터 삭제로 언제든 지울 수 있고, 지우면 처음 방문한 상태로 돌아갑니다.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">②</span>방문 통계 (예정)</h2>
+    <p>현재 서비스에는 방문 통계 도구가 연결되어 있지 않아 방문 기록을 외부로 전송하지 않습니다.</p>
+    <p>읽어 주기 완료, 공유 클릭, 7일 이상 지난 뒤 재방문 같은 동작은 개인 식별 정보 없이 이벤트 이름만 브라우저 안에 기록됩니다. 나중에 페이지 방문 수와 유입 경로 같은 통계를 볼 수 있는 도구를 붙일 수 있으며, 도입할 때는 쿠키 사용 여부·수집 항목·제공 사업자를 이 방침에 먼저 추가해 알립니다.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">③</span>향후 광고 도입 시 쿠키 안내 (예정)</h2>
+    <p>현재 서비스에는 광고가 없습니다. 나중에 운영 비용을 위해 카카오 <strong>애드핏</strong>, 구글 <strong>애드센스</strong> 같은 광고를 붙일 수 있습니다.</p>
+    <p>광고를 도입할 때는 광고 사업자가 쿠키나 광고 식별자를 사용할 수 있으며, 그 내용과 동의·거부 방법(브라우저 쿠키 설정, 광고 설정 페이지 등)을 이 방침에 미리 추가해 알립니다. (애드센스의 경우 Google의 광고 정책에 따른 맞춤 광고 안내가 함께 표시됩니다.)</p>
+  </section>
+
+  <section>
+    <h2><span class="num">④</span>AI 요약 · 음성 안내</h2>
+    <p>기사 제목과 짧은 요약은 AI의 도움으로 새로 쓴 내용이며, 페이지마다 “AI가 요약한 내용입니다”라고 표시합니다. 읽어 주기 음성도 AI 음성 합성 도구로 만든 것입니다.</p>
+    <p>요약은 각 언론사 보도를 바탕으로 한 짧은 정리이며 원문 전문과 사진을 복사하지 않았습니다. 원문 링크로 해당 언론사의 기사 전체를 볼 수 있습니다. AI 요약은 틀리거나 빠진 부분이 있을 수 있으니 중요한 내용은 원문에서 확인해 주세요.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">⑤</span>문의</h2>
+    <p>개인정보와 이 방침에 관한 문의, 삭제·정정 요청은 아래 메일로 받습니다. 확인 후 7일 이내에 답장드립니다.</p>
+    <p><a href="mailto:iamdokee@gmail.com">iamdokee@gmail.com</a></p>
+  </section>
+
+  <footer>
+    <p>이 방침은 2026-12-26부터 시행합니다. 내용이 바뀌면 이 페이지에 새 날짜와 함께 올립니다.</p>
+    <p><a href="./">MBTI 이슈 브리핑 홈으로</a></p>
+  </footer>
+</div>
+</body>
+</html>

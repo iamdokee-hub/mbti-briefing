@@ -1,0 +1,355 @@
+{
+  "date": "2026-12-26",
+  "weekday": "토",
+  "fetched_at": "2026-12-26T15:28:10+09:00",
+  "source_url": "https://trends.google.com/trending/rss?geo=KR",
+  "count": 10,
+  "safe_count": 8,
+  "crosscheck_2plus_count": 10,
+  "images_ignored": true,
+  "fallback_theme": {
+    "weekday": "토",
+    "name": "취미·휴식",
+    "topics": [
+      "주말 취미·독서",
+      "홈파티·집콕",
+      "캠핑·등산",
+      "게임·신작 업데이트",
+      "낮잠·휴식 루틴"
+    ]
+  },
+  "items": [
+    {
+      "rank": 1,
+      "title": "한반도",
+      "approx_traffic": "200+",
+      "pub_date": "Fri, 25 Dec 2026 21:20:00 -0800",
+      "news": [
+        {
+          "source": "경향신문",
+          "title": "한반도 서해상에 UFO?···미군이 포착한 의문의 15초",
+          "url": "https://www.khan.co.kr/article/202612261007001"
+        },
+        {
+          "source": "연합뉴스",
+          "title": "한반도 서해상 '미확인 이상현상', 美국방부 UFO 사이트에 공개",
+          "url": "https://www.yna.co.kr/view/AKR20261226002300071"
+        },
+        {
+          "source": "조선일보",
+          "title": "서해에 떴던 UFO? 美 정부 공개 기밀에서 주목받은 미해결 사건",
+          "url": "https://www.chosun.com/international/international_general/2026/12/26/C7IAHL2LQRBJ5LMH3RLXW3JNQM/"
+        }
+      ],
+      "news_count": 3,
+      "distinct_sources": [
+        "경향신문",
+        "연합뉴스",
+        "조선일보"
+      ],
+      "crosscheck_2plus": true,
+      "safety_flags": [],
+      "safe": true
+    },
+    {
+      "rank": 2,
+      "title": "한화시스템",
+      "approx_traffic": "100+",
+      "pub_date": "Fri, 25 Dec 2026 21:20:00 -0800",
+      "news": [
+        {
+          "source": "연합뉴스",
+          "title": "한화시스템, 1천653억원 규모 레이저 대공무기 추가 양산 계약",
+          "url": "https://www.yna.co.kr/view/AKR20261223130400003"
+        },
+        {
+          "source": "Chosunbiz",
+          "title": "한화시스템, 레이저 대공무기 ‘천광’ 추가 양산… 1653억원 규모",
+          "url": "https://biz.chosun.com/industry/company/2026/12/23/SEJ3HNU2XNA6ZPFXA5ON6FUQRA/"
+        },
+        {
+          "source": "헤럴드경제",
+          "title": "[단독] 휴전선 ‘드론 방어망’ 한화시스템이 맡는다…北 무인기 전파로 무력화",
+          "url": "https://biz.heraldcorp.com/article/10980039"
+        }
+      ],
+      "news_count": 3,
+      "distinct_sources": [
+        "Chosunbiz",
+        "연합뉴스",
+        "헤럴드경제"
+      ],
+      "crosscheck_2plus": true,
+      "safety_flags": [],
+      "safe": true
+    },
+    {
+      "rank": 3,
+      "title": "warriors vs nuggets",
+      "approx_traffic": "1000+",
+      "pub_date": "Fri, 25 Dec 2026 21:20:00 -0800",
+      "news": [
+        {
+          "source": "Golden State Of Mind",
+          "title": "Warriors welcome Nuggets to Chase Center for Christmas clash",
+          "url": "https://www.goldenstateofmind.com/general/114310/warriors-welcome-nuggets-to-chase-center-for-christmas-clash"
+        },
+        {
+          "source": "Steady",
+          "title": "WATCH GSW vs DEN Live Free Score Updates, Stats and NBA Play-by-Play 2026",
+          "url": "https://steady.page/en/nflgamepass/posts/ed93e254-c93c-441d-a578-054755e3058a"
+        },
+        {
+          "source": "DraftKings Network",
+          "title": "NBA Prop Bets: Nuggets at Warriors Best Bets for Friday 12/25/26",
+          "url": "https://dknetwork.draftkings.com/2026/12/25/nba-prop-bets-nuggets-at-warriors-best-bets-for-friday-12-25-26/"
+        }
+      ],
+      "news_count": 3,
+      "distinct_sources": [
+        "DraftKings Network",
+        "Golden State Of Mind",
+        "Steady"
+      ],
+      "crosscheck_2plus": true,
+      "safety_flags": [],
+      "safe": true
+    },
+    {
+      "rank": 4,
+      "title": "육상 경기",
+      "approx_traffic": "200+",
+      "pub_date": "Fri, 25 Dec 2026 21:00:00 -0800",
+      "news": [
+        {
+          "source": "www.xportsnews.com",
+          "title": "'26세 사망' 충격 비보→'약물 허용 대회 참가' 남아공 육상 기록 보유자, 어떻게 이런 일이…\"사생활 존중해 달라\" 유족들 사인 '비공개'",
+          "url": "https://www.xportsnews.com/article/2232439"
+        },
+        {
+          "source": "스포츠조선",
+          "title": "\"올림픽 2회 출전\" 남아공 육상 스타, 28세에 돌연 사망",
+          "url": "https://www.sportschosun.com/sports-news/2026-12-26/202612260100149200011230"
+        },
+        {
+          "source": "Vietnam.vn",
+          "title": "아프리카 육상 기록 보유자가 28세의 나이로 갑작스럽게 사망했다.",
+          "url": "https://www.vietnam.vn/ko/ky-luc-gia-dien-kinh-chau-phi-dot-ngot-qua-doi-o-tuoi-28"
+        }
+      ],
+      "news_count": 3,
+      "distinct_sources": [
+        "Vietnam.vn",
+        "www.xportsnews.com",
+        "스포츠조선"
+      ],
+      "crosscheck_2plus": true,
+      "safety_flags": [
+        "사망",
+        "유족",
+        "사인",
+        "약물",
+        "사생활"
+      ],
+      "safe": false
+    },
+    {
+      "rank": 5,
+      "title": "원주 db 대 안양 정관장",
+      "approx_traffic": "500+",
+      "pub_date": "Fri, 25 Dec 2026 20:50:00 -0800",
+      "news": [
+        {
+          "source": "SBS 뉴스",
+          "title": "3점슛 6개·27점 원맨쇼…연패 탈출 이끈 허훈",
+          "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008909420"
+        },
+        {
+          "source": "제민일보",
+          "title": "'허훈 27점·킹 더블더블' 부산 KCC, 원주 DB 101-84 완파…프로농구 2연패 탈출·허웅 500경기",
+          "url": "https://www.jemin.com/news/articleView.html?idxno=854973"
+        },
+        {
+          "source": "바스켓코리아",
+          "title": "[BK 플레이어] ′3점슛 3방′ 김훈, ＂선수들이 하나로 뭉쳐서 만들어진 승리＂",
+          "url": "https://m.basketkorea.com/news/newsview.php?ncode=1065615566719062"
+        }
+      ],
+      "news_count": 3,
+      "distinct_sources": [
+        "SBS 뉴스",
+        "바스켓코리아",
+        "제민일보"
+      ],
+      "crosscheck_2plus": true,
+      "safety_flags": [],
+      "safe": true
+    },
+    {
+      "rank": 6,
+      "title": "항소",
+      "approx_traffic": "100+",
+      "pub_date": "Fri, 25 Dec 2026 20:50:00 -0800",
+      "news": [
+        {
+          "source": "연합뉴스",
+          "title": "\"딸 있는 아빠들 그럴수도\"…성추행 신고 여직원에 막말 출연연 간부 벌금",
+          "url": "https://www.yna.co.kr/view/AKR20261224153800063"
+        },
+        {
+          "source": "경기일보",
+          "title": "“딸 둔 아빠 그럴 수도 있어”...추행 신고 무마 시도에 항소심도 벌금형",
+          "url": "https://www.kyeonggi.com/article/20261226580015"
+        },
+        {
+          "source": "뉴시스",
+          "title": "추행 피해 호소에 \"신고되면 감점\" 화학硏 산하 센터장, 항소심도 벌금형",
+          "url": "https://www.newsis.com/view/NISX20261224_0003923661"
+        }
+      ],
+      "news_count": 3,
+      "distinct_sources": [
+        "경기일보",
+        "뉴시스",
+        "연합뉴스"
+      ],
+      "crosscheck_2plus": true,
+      "safety_flags": [
+        "성추행",
+        "추행",
+        "벌금",
+        "항소",
+        "항소심"
+      ],
+      "safe": false
+    },
+    {
+      "rank": 7,
+      "title": "클리프 부스의 더 뻔뻔한 모험",
+      "approx_traffic": "200+",
+      "pub_date": "Fri, 25 Dec 2026 20:40:00 -0800",
+      "news": [
+        {
+          "source": "미주중앙일보",
+          "title": "“퇴색한 백인 영웅신화”…브래드 피트 넷플 신작, ‘호프’에 밀렸다",
+          "url": "https://www.koreadaily.com/article/20261225160506600"
+        },
+        {
+          "source": "브런치",
+          "title": "클리프 부스의 더 뻔뻔한 모험(2026) 이야기",
+          "url": "https://brunch.co.kr/@435063db7d824da/109"
+        },
+        {
+          "source": "동아일보",
+          "title": "1970년대 할리우드, 해결사로 돌아온 브래드 피트",
+          "url": "https://www.donga.com/news/Culture/article/all/20261223/135251292/2"
+        }
+      ],
+      "news_count": 3,
+      "distinct_sources": [
+        "동아일보",
+        "미주중앙일보",
+        "브런치"
+      ],
+      "crosscheck_2plus": true,
+      "safety_flags": [],
+      "safe": true
+    },
+    {
+      "rank": 8,
+      "title": "운임",
+      "approx_traffic": "200+",
+      "pub_date": "Fri, 25 Dec 2026 20:40:00 -0800",
+      "news": [
+        {
+          "source": "연합뉴스",
+          "title": "대한항공, 29% 낮춘 운임등급 신설…중복 스케줄↓·주요노선↑",
+          "url": "https://www.yna.co.kr/view/AKR20261224171500003"
+        },
+        {
+          "source": "이데일리",
+          "title": "'하늘길 독점' 대한항공, 아시아나 합병에 4.5만원까지?[종목e슈]",
+          "url": "https://www.edaily.co.kr/News/Read?newsId=01315286645682128&mediaCodeNo=257"
+        },
+        {
+          "source": "미주중앙일보",
+          "title": "양대 항공사 공식 통합…여행소비도 달라졌다",
+          "url": "https://www.koreadaily.com/article/20261224202315345"
+        }
+      ],
+      "news_count": 3,
+      "distinct_sources": [
+        "미주중앙일보",
+        "연합뉴스",
+        "이데일리"
+      ],
+      "crosscheck_2plus": true,
+      "safety_flags": [],
+      "safe": true
+    },
+    {
+      "rank": 9,
+      "title": "카드론",
+      "approx_traffic": "100+",
+      "pub_date": "Fri, 25 Dec 2026 20:30:00 -0800",
+      "news": [
+        {
+          "source": "매일경제",
+          "title": "“신용점수는 낮은 게 좋은 겁니까”…고신용자가 이자 더 내는 카드론",
+          "url": "https://www.mk.co.kr/news/economy/12243082"
+        },
+        {
+          "source": "에너지경제신문",
+          "title": "“대출 막히고 생활비 부족”...카드론·현금서비스 다시 불어났다",
+          "url": "https://m.ekn.kr/view.php?key=20261223022137002"
+        },
+        {
+          "source": "https://www.ppss.kr/",
+          "title": "연말 급전 수요에 카드론 43조원…대환대출·리볼빙도 늘어",
+          "url": "https://www.ppss.kr/news/articleView.html?idxno=328418"
+        }
+      ],
+      "news_count": 3,
+      "distinct_sources": [
+        "https://www.ppss.kr/",
+        "매일경제",
+        "에너지경제신문"
+      ],
+      "crosscheck_2plus": true,
+      "safety_flags": [],
+      "safe": true
+    },
+    {
+      "rank": 10,
+      "title": "주주",
+      "approx_traffic": "2000+",
+      "pub_date": "Fri, 25 Dec 2026 20:20:00 -0800",
+      "news": [
+        {
+          "source": "한국경제",
+          "title": "삼성전자 주주들 기다리는 1월…75조 '돈 보따리' 풀리나 [분석+]",
+          "url": "https://www.hankyung.com/article/2026122630247"
+        },
+        {
+          "source": "매일경제 마켓",
+          "title": "\"올해 기술주 시장서 애플 선전 이유…AI투자 절제·주주환원\"",
+          "url": "https://stock.mk.co.kr/news/view/1223750"
+        },
+        {
+          "source": "아시아경제",
+          "title": "애플 올해 주가 상승률 27%…이유는 \"AI투자 절제\" 덕분",
+          "url": "https://view.asiae.co.kr/article/2026122614224077940"
+        }
+      ],
+      "news_count": 3,
+      "distinct_sources": [
+        "매일경제 마켓",
+        "아시아경제",
+        "한국경제"
+      ],
+      "crosscheck_2plus": true,
+      "safety_flags": [],
+      "safe": true
+    }
+  ]
+}
