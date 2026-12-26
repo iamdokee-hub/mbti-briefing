@@ -237,17 +237,20 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offs
 .clinks a:hover{color:var(--ink)}
 .clinks a span[aria-hidden]{margin-left:3px;font-size:11px;opacity:.8}
 
-/* ── 더 보기 ── */
+/* ── 소식 3개 더 보기 ── */
 .morewrap{display:flex;margin-top:13px}
 .morebtn{
   display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:50px;
-  border:0;border-radius:16px;background:var(--ghost);color:var(--ink);
-  font-size:15px;font-weight:800;cursor:pointer;transition:transform .12s ease-out;
+  padding:10px 14px;border:0;border-radius:16px;background:var(--ghost);color:var(--ink);
+  font-size:15px;font-weight:800;line-height:1.45;text-align:center;cursor:pointer;transition:transform .12s ease-out;
 }
 .morebtn:active{transform:scale(.98)}
 .morebtn .chev{width:18px;height:18px;transition:transform .18s ease}
 .morebtn[aria-expanded="false"] .chev{transform:rotate(90deg)}
 .morebtn[aria-expanded="true"] .chev{transform:rotate(-90deg)}
+/* 6건을 모두 펼치면 버튼은 비활성 끝 안내로 바뀐다(눌러도 아무 일 없는 버튼 금지) */
+.morebtn:disabled{cursor:default;background:transparent;color:var(--ink-2);border:1px dashed var(--ghost-2);font-weight:700;transform:none}
+.morebtn:disabled .chev{display:none}
 
 /* ── 오늘의 2택 투표 (서버 없음 · 가짜 집계 없음) ── */
 .poll{
@@ -332,7 +335,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offs
 .footlinks a{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ghost-2);display:inline-flex;align-items:center;min-height:44px}
 .footdate{color:var(--quiet)}
 
-/* ── 전체 화면 시트: 유형 고르기 / 4문항 검사 ── */
+/* ── 전체 화면 시트: 유형 고르기 / 12문항 가볍게 보기 ── */
 .overlay{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
 .ov-inner{max-width:560px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
 .ov-inner.narrow{max-width:520px}
@@ -368,11 +371,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offs
 .underlink .ic{width:17px;height:17px}
 .ovfoot{margin:14px 2px 0;font-size:12.5px;color:var(--quiet)}
 
-.bars{display:flex;gap:6px;margin:4px 0 22px}
-.bars i{flex:1;height:5px;border-radius:99px;background:var(--ghost-2)}
-.bars i.done{background:var(--accent)}
-.qtext{margin:0 0 8px;font-size:clamp(25px,7.2vw,32px);font-weight:800;line-height:1.3;letter-spacing:-.02em;text-wrap:balance}
-.qsub{margin:0 0 20px;font-size:14px;color:var(--quiet)}
+.qbar{height:6px;margin:4px 0 18px;border-radius:99px;background:var(--ghost-2);overflow:hidden}
+.qbar i{display:block;width:0;height:100%;border-radius:99px;background:var(--accent);transition:width .2s ease}
+.qtext{margin:0 0 6px;font-size:clamp(24px,6.8vw,32px);font-weight:800;line-height:1.3;letter-spacing:-.02em;text-wrap:balance}
+.qsub{margin:0 0 16px;font-size:13.5px;line-height:1.45;color:var(--quiet)}
 .answers{display:flex;flex-direction:column;gap:10px}
 .answer{
   display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:72px;
@@ -381,8 +383,46 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offs
   transition:transform .12s ease-out;
 }
 .answer:active{transform:scale(.97)}
+.answer[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent), var(--shadow)}
+.answer[aria-pressed="true"] .ic{color:var(--accent)}
 .answer .ic{color:var(--quiet);width:18px;height:18px}
-.quizfoot{margin:18px 2px 0;font-size:12.5px;color:var(--quiet)}
+.quiznav{display:flex;align-items:center;margin-top:14px}
+.prevbtn{
+  display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 16px 0 12px;
+  border:0;border-radius:999px;background:var(--ghost);color:var(--ink);
+  font-size:14px;font-weight:800;cursor:pointer;transition:transform .12s ease-out;
+}
+.prevbtn:active{transform:scale(.96)}
+.prevbtn:disabled{cursor:default;opacity:.45;transform:none}
+.prevbtn .ic{width:17px;height:17px}
+.quizfoot{margin:14px 2px 0;font-size:12.5px;line-height:1.5;color:var(--quiet)}
+.legacynote{
+  margin:14px 0 0;padding:10px 13px;border-radius:12px;border:1px solid var(--warn-line);
+  background:var(--warn-bg);color:var(--warn-ink);font-size:13.5px;font-weight:700;line-height:1.5;
+}
+/* ── 12문항 결과: 유형 + 축별 기울기 ── */
+.qres-kicker{margin:2px 0;font-size:13px;font-weight:800;color:var(--quiet);letter-spacing:.01em}
+.qres-type{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:0 0 2px}
+.qres-code{font-size:clamp(40px,12vw,52px);font-weight:900;line-height:1.12;letter-spacing:.02em;color:var(--ink)}
+.qres-nick{font-size:17px;font-weight:800;color:var(--ink-2)}
+.qres-sub{margin:0 0 14px;font-size:13.5px;line-height:1.5;color:var(--quiet)}
+.axrows{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.axrow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--card-line);box-shadow:var(--shadow);font-size:15px;font-weight:800;line-height:1.4}
+.axletters{display:inline-flex;align-items:center;gap:7px;font-variant-numeric:tabular-nums}
+.axletters b{font-size:17px;font-weight:900;color:var(--ink)}
+.axletters span{font-size:14px;font-weight:700;color:var(--quiet)}
+.axbadge{margin-left:auto;display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:800;white-space:nowrap}
+.axbadge.is-solid{background:var(--chip-bg);color:var(--chip-ink)}
+.axbadge.is-close{background:var(--warn-bg);color:var(--warn-ink)}
+.axnote{flex-basis:100%;margin:0;font-size:12.5px;font-weight:600;line-height:1.45;color:var(--quiet)}
+.qres-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.resbtn{
+  display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;
+  border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);
+  font-size:14.5px;font-weight:800;cursor:pointer;transition:transform .12s ease-out;
+}
+.resbtn:active{transform:scale(.96)}
+.resbtn.ghost{background:var(--ghost);color:var(--ink)}
 
 /* ── 홈 화면 추가 안내 (첫 오디오 완청 후에만) ── */
 .installtip{
@@ -546,7 +586,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offs
 
   <div class="morewrap">
     <button type="button" class="morebtn" id="moreBtn" aria-expanded="false" aria-controls="cards">
-      <span id="moreLabel">더 보기 · 3개 더</span>
+      <span id="moreLabel" aria-live="polite">소식 3개 더 보기</span>
       <svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </button>
   </div>
@@ -610,14 +650,15 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offs
     <p class="ovsub">유형을 누르면 카드마다 내 유형 한 줄이 붙어요. 정치 기사는 누가 봐도 같은 내용이에요.</p>
     <div class="grid16" id="grid16" role="group" aria-label="16가지 MBTI 유형"></div>
     <button type="button" class="underlink" id="toQuiz">
-      잘 모르겠으면 4문항 검사로 찾기
+      잘 모르겠으면 12문항으로 찾아보기
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </button>
+    <p class="legacynote" id="legacyNote" hidden>예전 4문항 결과가 저장돼 있어요 · 새 12문항으로 다시 골라 보세요</p>
     <p class="ovfoot">고른 유형은 이 기기의 브라우저(localStorage)에만 저장되고 서버로 보내지 않아요.</p>
   </div>
 </section>
 
-<!-- 4문항 검사 -->
+<!-- 12문항 가볍게 보기 -->
 <section class="overlay" id="quizView" role="dialog" aria-modal="true" aria-labelledby="quizQ" hidden>
   <div class="ov-inner narrow">
     <div class="ov-top">
@@ -625,13 +666,32 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offs
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
         <span>유형 고르기로</span>
       </button>
-      <span class="step" id="quizStep">1 / 4</span>
+      <span class="step" id="quizStep">1 / 12</span>
     </div>
-    <div class="bars" id="quizBars" aria-hidden="true"></div>
-    <h2 class="qtext" id="quizQ"></h2>
-    <p class="qsub" id="quizSub"></p>
-    <div class="answers" id="quizAnswers"></div>
-    <p class="quizfoot">정식 검사가 아니라 가볍게 보는 4문항이에요.</p>
+    <div class="qbar" id="quizBar" role="progressbar" aria-label="문항 진행" aria-valuemin="0" aria-valuemax="12" aria-valuenow="1"><i id="quizBarFill"></i></div>
+    <div id="quizPlay">
+      <h2 class="qtext" id="quizQ"></h2>
+      <p class="qsub" id="quizSub">가볍게 보는 참고용 · 편하게 드는 쪽을 골라요</p>
+      <div class="answers" id="quizAnswers"></div>
+      <div class="quiznav">
+        <button type="button" class="prevbtn" id="quizPrev" disabled>
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+          <span>이전 문항</span>
+        </button>
+      </div>
+      <p class="quizfoot">가볍게 보는 참고용 12문항이에요.</p>
+    </div>
+    <div id="quizResult" hidden>
+      <p class="qres-kicker">가볍게 보는 참고용 결과</p>
+      <div class="qres-type"><span class="qres-code" id="quizResCode"></span><span class="qres-nick" id="quizResNick"></span></div>
+      <p class="qres-sub" id="quizResSub">12문항 답을 축별로 모아 봤어요. 3:0은 확실, 2:1은 비슷해요.</p>
+      <ul class="axrows" id="quizAxes"></ul>
+      <p class="quizfoot">가볍게 보는 참고용이에요. 이 유형은 카드의 내 유형 한 줄에도 바로 붙었어요.</p>
+      <div class="qres-actions">
+        <button type="button" class="resbtn" id="quizDone">브리핑으로 가기</button>
+        <button type="button" class="resbtn ghost" id="quizAgain">다시 해 보기</button>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -653,7 +713,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offs
   var ITEMS = {};
   EDITION.items.forEach(function(it){ ITEMS[it.id] = it; });
 
-  /* 미니앱(work/mbti-issues)과 같은 16유형·계열·문항. localStorage 키도 그대로 이어받는다. */
+  /* 미니앱(work/mbti-issues)과 같은 16유형·계열. 새 12문항 결과는 버전 키(mbti_quiz_v2_result)에 저장한다. */
   var GROUPS = { NT:'분석가', NF:'외교관', SJ:'관리자', SP:'탐험가' };
   var ORDER = ['INTJ','INTP','ENTJ','ENTP','INFJ','INFP','ENFJ','ENFP','ISTJ','ISFJ','ESTJ','ESFJ','ISTP','ISFP','ESTP','ESFP'];
   var TYPES = {
@@ -662,16 +722,42 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offs
     ISTJ:{nick:'청렴한 실무자',group:'SJ'}, ISFJ:{nick:'수호자',group:'SJ'}, ESTJ:{nick:'엄격한 관리자',group:'SJ'}, ESFJ:{nick:'사교적인 외교관',group:'SJ'},
     ISTP:{nick:'만능 재주꾼',group:'SP'}, ISFP:{nick:'호기심 많은 예술가',group:'SP'}, ESTP:{nick:'모험적인 사업가',group:'SP'}, ESFP:{nick:'자유로운 영혼',group:'SP'}
   };
+  /* 가볍게 보는 12문항 — 축별 3문항, 같은 축이 연달아 나오지 않게 섞은 고정 순서.
+     flip:true 인 문항은 반대쪽 성향 보기를 위(먼저)에 둬서 E/S/T/J 가 항상 첫 번째가 되지 않게 한다.
+     flip 은 문항별 고정값이라 '이전 문항'으로 돌아와도 같은 문항의 보기 순서가 바뀌지 않는다. */
   var QUIZ = [
-    {key:'quiz_ei', q:'주말에 힘을 얻는 쪽은?', sub:'오늘 하루를 보내는 방식으로 골라요.',
-     a:[{letter:'E', text:'사람들을 만나 수다 떠는 쪽'},{letter:'I', text:'집에서 조용히 쉬는 쪽'}]},
-    {key:'quiz_sn', q:'새 소식을 볼 때 먼저 눈에 들어오는 건?', sub:'어느 쪽이 더 편한지 골라요.',
-     a:[{letter:'S', text:'무슨 일이 있었는지, 사실과 숫자'},{letter:'N', text:'왜 그런 일이 일어났는지, 배경과 의미'}]},
-    {key:'quiz_tf', q:'친구가 고민을 털어놓으면?', sub:'나오는 대로 골라요.',
-     a:[{letter:'T', text:'어떻게 풀지, 해결책부터'},{letter:'F', text:'먼저 마음이 어떤지, 공감부터'}]},
-    {key:'quiz_jp', q:'여행 계획은 이렇게!', sub:'마지막 질문이에요.',
-     a:[{letter:'J', text:'일정표를 미리 짜 두는 편'},{letter:'P', text:'가서 그때그때 정하는 편'}]}
+    {axis:'EI', flip:false, q:'처음 보는 사람이 많은 자리에 가면?',
+     a:[{letter:'E', text:'먼저 말 걸고 분위기를 트는 편'},{letter:'I', text:'누가 말 걸어 줄 때까지 편하게 듣는 편'}]},
+    {axis:'TF', flip:true, q:'친구가 고민을 털어놓을 때 먼저 나오는 말은?',
+     a:[{letter:'T', text:'그래서 어떤 방법들이 있어? 같이 따져 보자'},{letter:'F', text:'진짜 속상했겠다, 많이 힘들었지?'}]},
+    {axis:'SN', flip:false, q:'새 소식을 볼 때 먼저 눈에 들어오는 건?',
+     a:[{letter:'S', text:'무슨 일이 있었는지, 사실과 숫자'},{letter:'N', text:'왜 생겼는지, 앞으로 어떤 흐름일지'}]},
+    {axis:'JP', flip:true, q:'여행을 앞두고 나는 보통?',
+     a:[{letter:'J', text:'동선과 예약 시간을 미리 정해 둔다'},{letter:'P', text:'큰 틀만 잡고 현지에서 끌리는 대로'}]},
+    {axis:'SN', flip:false, q:'새로운 앱·가전 사용법을 익힐 때?',
+     a:[{letter:'S', text:'예시나 단계별 순서를 따라 해 본다'},{letter:'N', text:'전체 구조와 원리부터 머릿속에 그린다'}]},
+    {axis:'EI', flip:true, q:'주말 약속이 갑자기 취소됐을 때?',
+     a:[{letter:'E', text:'아쉽다! 다른 사람한테 연락해 본다'},{letter:'I', text:'오히려 좋아! 혼자 쉴 시간이 생겼다'}]},
+    {axis:'JP', flip:false, q:'주말에 할 일이 여럿이면?',
+     a:[{letter:'J', text:'순서를 정해 하나씩 끝낸다'},{letter:'P', text:'기분 따라 손 가는 것부터 한다'}]},
+    {axis:'TF', flip:true, q:'단톡방에서 의견이 갈릴 때 더 신경 쓰이는 건?',
+     a:[{letter:'T', text:'누구 말이 맞는지, 근거와 논리'},{letter:'F', text:'분위기가 상하지 않았는지, 사람들 마음'}]},
+    {axis:'EI', flip:false, q:'회의가 끝난 뒤 나는?',
+     a:[{letter:'E', text:'사람들 의견을 더 들어 보고 싶다'},{letter:'I', text:'혼자 정리할 시간이 필요하다'}]},
+    {axis:'JP', flip:true, q:'평일 저녁 약속을 잡는 스타일은?',
+     a:[{letter:'J', text:'며칠 전엔 미리 시간·장소를 확정해야 편하다'},{letter:'P', text:'그날 컨디션 보고 번개로 잡는 게 좋다'}]},
+    {axis:'TF', flip:false, q:'동료가 실수했을 때 먼저 할 일은?',
+     a:[{letter:'T', text:'원인과 재발 방지를 짚기'},{letter:'F', text:'당황했을 마음을 먼저 챙기기'}]},
+    {axis:'SN', flip:true, q:'물건을 살 때 먼저 보는 건?',
+     a:[{letter:'S', text:'스펙과 후기의 숫자'},{letter:'N', text:'쓰는 모습을 상상한 느낌'}]}
   ];
+  var AXES = [
+    {axis:'EI', a:'E', b:'I'},
+    {axis:'SN', a:'S', b:'N'},
+    {axis:'TF', a:'T', b:'F'},
+    {axis:'JP', a:'J', b:'P'}
+  ];
+  var QUIZ_V2_KEY = 'mbti_quiz_v2_result';
 
   function $(id){ return document.getElementById(id); }
   var store = {
@@ -722,7 +808,18 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offs
   var currentSource = store.get('mbti_source') || 'pick';
   var moreOpen = false;
   var quizStep = 0;
-  var quizLetters = QUIZ.map(function(q){ return store.get(q.key); });
+  var quizAnswers = QUIZ.map(function(){ return null; });
+  var quizDone = false;
+
+  /* 4문항 시절 결과(mbti_source=quiz)만 있고 새 12문항 결과가 없으면 가볍게 안내한다. */
+  function legacyQuizExists(){
+    if (store.get(QUIZ_V2_KEY)) return false;
+    return store.get('mbti_source') === 'quiz' && !!store.get('mbti_type');
+  }
+  function updateLegacyNote(){
+    var note = $('legacyNote');
+    if (note) note.hidden = !legacyQuizExists();
+  }
 
   /* ── 유형 적용: 사회·경제 카드에만 한 줄, 정치 카드는 절대 건드리지 않음 ── */
   function applyType(){
@@ -769,15 +866,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offs
     $('pickerView').hidden = false;
     document.body.classList.add('locked');
     refreshTiles();
+    updateLegacyNote();
     $('pickerView').scrollTop = 0;
   }
   function openQuiz(){
     closeOverlays();
     $('quizView').hidden = false;
     document.body.classList.add('locked');
-    quizStep = 0;
-    quizLetters = QUIZ.map(function(q){ return store.get(q.key); });
-    renderQuiz();
+    quizReset();
     $('quizView').scrollTop = 0;
   }
 
@@ -817,23 +913,30 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offs
     toast(code + ' · ' + TYPES[code].nick + ' 한 줄을 붙였어요');
   }
 
-  /* ── 4문항 검사 ── */
+  /* ── 12문항 가볍게 보기: 답은 배열에만 저장하고, 마지막에 축별 다수결로 집계 ── */
+  function quizReset(){
+    quizStep = 0;
+    quizDone = false;
+    quizAnswers = QUIZ.map(function(){ return null; });
+    $('quizResult').hidden = true;
+    $('quizPlay').hidden = false;
+    renderQuiz();
+  }
   function renderQuiz(){
     var cur = QUIZ[quizStep];
-    $('quizStep').textContent = (quizStep + 1) + ' / 4';
-    var bars = '';
-    for (var i = 0; i < QUIZ.length; i++) {
-      bars += '<i' + (i < quizStep ? ' class="done"' : '') + '></i>';
-    }
-    $('quizBars').innerHTML = bars;
+    $('quizStep').textContent = (quizStep + 1) + ' / ' + QUIZ.length;
+    $('quizBarFill').style.width = Math.round(((quizStep + 1) / QUIZ.length) * 100) + '%';
+    $('quizBar').setAttribute('aria-valuenow', String(quizStep + 1));
     $('quizQ').textContent = cur.q;
-    $('quizSub').textContent = cur.sub || '';
     var wrap = $('quizAnswers');
     wrap.innerHTML = '';
-    cur.a.forEach(function(opt){
+    var opts = cur.flip ? [cur.a[1], cur.a[0]] : [cur.a[0], cur.a[1]];
+    opts.forEach(function(opt){
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'answer';
+      b.dataset.letter = opt.letter;
+      b.setAttribute('aria-pressed', quizAnswers[quizStep] === opt.letter ? 'true' : 'false');
       var span = document.createElement('span');
       span.textContent = opt.text;
       b.appendChild(span);
@@ -848,37 +951,101 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offs
       b.addEventListener('click', function(){ answerQuiz(opt.letter); });
       wrap.appendChild(b);
     });
+    $('quizPrev').disabled = quizStep === 0;
   }
   function answerQuiz(letter){
-    var cur = QUIZ[quizStep];
-    quizLetters[quizStep] = letter;
-    store.set(cur.key, letter);
+    quizAnswers[quizStep] = letter;
     if (quizStep < QUIZ.length - 1) {
       quizStep += 1;
       renderQuiz();
       $('quizView').scrollTop = 0;
       return;
     }
+    var missing = quizAnswers.indexOf(null);
+    if (missing !== -1) { quizStep = missing; renderQuiz(); return; }
+    quizDone = true;
+    finishQuiz();
+  }
+  function calcQuizResult(answers){
     var code = '';
-    for (var i = 0; i < QUIZ.length; i++) {
-      code += quizLetters[i] || QUIZ[i].a[0].letter;
-    }
-    if (!TYPES[code]) code = 'ENFP';
-    currentType = code;
-    currentSource = 'quiz';
-    store.set('mbti_type', code);
-    store.set('mbti_source', 'quiz');
+    var axes = [];
+    AXES.forEach(function(d){
+      var ca = 0, cb = 0;
+      for (var i = 0; i < QUIZ.length; i++) {
+        if (QUIZ[i].axis !== d.axis) continue;
+        if (answers[i] === d.a) ca += 1;
+        else if (answers[i] === d.b) cb += 1;
+      }
+      var dominant = ca >= cb ? d.a : d.b;
+      var other = dominant === d.a ? d.b : d.a;
+      var domCount = Math.max(ca, cb);
+      var otherCount = Math.min(ca, cb);
+      var solid = domCount === 3;
+      code += dominant;
+      axes.push({axis:d.axis, dominant:dominant, other:other, dominantCount:domCount, otherCount:otherCount,
+                 strength:solid ? '확실' : '비슷해요', note:solid ? '' : '반대쪽 ' + other + ' 성향도 조금 있어요'});
+    });
+    return {type:code, axes:axes};
+  }
+  function renderQuizResult(res){
+    $('quizPlay').hidden = true;
+    $('quizResult').hidden = false;
+    $('quizResCode').textContent = res.type;
+    $('quizResNick').textContent = TYPES[res.type] ? TYPES[res.type].nick : '';
+    var list = $('quizAxes');
+    list.innerHTML = '';
+    res.axes.forEach(function(ax){
+      var li = document.createElement('li');
+      li.className = 'axrow';
+      li.dataset.axis = ax.axis;
+      li.dataset.strength = ax.strength;
+      var letters = document.createElement('span');
+      letters.className = 'axletters';
+      var dom = document.createElement('b'); dom.className = 'axdom'; dom.textContent = ax.dominant;
+      var vs = document.createElement('span'); vs.className = 'axvs'; vs.textContent = ax.dominantCount + ' : ' + ax.otherCount;
+      var oth = document.createElement('span'); oth.className = 'axoth'; oth.textContent = ax.other;
+      letters.appendChild(dom); letters.appendChild(vs); letters.appendChild(oth);
+      var badge = document.createElement('span');
+      badge.className = 'axbadge ' + (ax.strength === '확실' ? 'is-solid' : 'is-close');
+      badge.textContent = ax.strength;
+      li.appendChild(letters); li.appendChild(badge);
+      if (ax.note) {
+        var note = document.createElement('p'); note.className = 'axnote'; note.textContent = ax.note;
+        li.appendChild(note);
+      }
+      list.appendChild(li);
+    });
+    $('quizView').scrollTop = 0;
+  }
+  function finishQuiz(){
+    var res = calcQuizResult(quizAnswers);
+    var saved = {version:2, type:res.type, source:'quiz12', axes:res.axes, answers:quizAnswers.slice(), at:Date.now()};
+    currentType = res.type;
+    currentSource = 'quiz12';
+    store.set('mbti_type', res.type);
+    store.set('mbti_source', 'quiz12');
+    store.set(QUIZ_V2_KEY, JSON.stringify(saved));
     applyType();
-    closeOverlays();
-    toast('4문항 결과 · ' + code + ' ' + TYPES[code].nick + ' 한 줄을 붙였어요');
+    updateLegacyNote();
+    renderQuizResult(res);
+    toast('12문항 결과 · ' + res.type + ' ' + TYPES[res.type].nick + ' 한 줄을 붙였어요');
   }
 
-  /* ── 더 보기 / 접기 ── */
+  /* ── 소식 3개 더 보기: 6건을 모두 펼치면 비활성 끝 안내로 바뀐다 ── */
   function updateMore(){
     var extras = document.querySelectorAll('.card.extra');
     for (var i = 0; i < extras.length; i++) extras[i].hidden = !moreOpen;
-    $('moreBtn').setAttribute('aria-expanded', moreOpen ? 'true' : 'false');
-    $('moreLabel').textContent = moreOpen ? '접기' : '더 보기 · ' + extras.length + '개 더';
+    var btn = $('moreBtn');
+    btn.setAttribute('aria-expanded', moreOpen ? 'true' : 'false');
+    if (moreOpen) {
+      btn.disabled = true;
+      btn.classList.add('is-end');
+      $('moreLabel').textContent = '오늘 소식은 여기까지예요 · 내일 아침에 새 소식이 와요';
+    } else {
+      btn.disabled = false;
+      btn.classList.remove('is-end');
+      $('moreLabel').textContent = '소식 ' + extras.length + '개 더 보기';
+    }
     if (!reading) $('readStatus').textContent = idleStatus();
   }
 
@@ -1132,16 +1299,23 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offs
   $('pickerBack').addEventListener('click', closeOverlays);
   $('toQuiz').addEventListener('click', openQuiz);
   $('quizBack').addEventListener('click', function(){ closeOverlays(); openPicker(); });
+  $('quizPrev').addEventListener('click', function(){
+    if (quizStep > 0) { quizStep -= 1; renderQuiz(); $('quizView').scrollTop = 0; }
+  });
+  $('quizDone').addEventListener('click', function(){
+    closeOverlays();
+    try{ window.scrollTo({ top:0, behavior:'smooth' }); }catch(e){ window.scrollTo(0,0); }
+  });
+  $('quizAgain').addEventListener('click', function(){ quizReset(); $('quizView').scrollTop = 0; });
   $('moreBtn').addEventListener('click', function(){
+    if (moreOpen || this.disabled) return;
     if (reading) stopAudio();
-    moreOpen = !moreOpen;
+    moreOpen = true;
     updateMore();
-    if (moreOpen) {
-      var first = document.querySelector('.card.extra');
-      if (first) setTimeout(function(){
-        try{ first.scrollIntoView({ behavior:'smooth', block:'start' }); }catch(e){}
-      }, 40);
-    }
+    var first = document.querySelector('.card.extra');
+    if (first) setTimeout(function(){
+      try{ first.scrollIntoView({ behavior:'smooth', block:'start' }); }catch(e){}
+    }, 40);
   });
   $('readBtn').addEventListener('click', function(){
     if (reading) stopAudio();
