@@ -20,6 +20,7 @@ from __future__ import annotations
 import functools
 import http.server
 import json
+import os
 import re
 import socketserver
 import sys
@@ -29,11 +30,46 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+LIB_PATH = "/workspace/.cache/sysroot/usr/lib/x86_64-linux-gnu:/workspace/.cache/sysroot/lib/x86_64-linux-gnu"
+if Path(LIB_PATH.split(":")[0]).is_dir() and "LD_LIBRARY_PATH" not in os.environ:
+    os.environ["LD_LIBRARY_PATH"] = LIB_PATH
+
 ROOT = Path(__file__).resolve().parent.parent
 PREV = ROOT / "previews"
 EXPECTED_ORDER = ["light1", "culture1", "eco1", "soc1", "flex1", "life1"]
 EXPECTED_TAGS = ["가벼운 소셜 · 생활", "가벼운 문화 · 콘텐츠", "핵심 · 생활경제", "핵심 · 사회", "유연 · 연말 공감", "유연 · 생활 트렌드"]
 POLL_KEY = "mbti_mvp_vote_2026-12-26"
+QUIZ_V2_KEY = "mbti_quiz_v2_result"
+MORE_END_TEXT = "오늘 소식은 여기까지예요 · 내일 아침에 새 소식이 와요"
+# 12문항 가볍게 보기 — 화면에 나오는 고정 순서(축이 연달아 겹치지 않게 섞음) + 문항별 보기 순서(flip)
+EXPECTED_QUIZ = [
+    {"axis": "EI", "flip": False, "q": "처음 보는 사람이 많은 자리에 가면?",
+     "opts": [("E", "먼저 말 걸고 분위기를 트는 편"), ("I", "누가 말 걸어 줄 때까지 편하게 듣는 편")]},
+    {"axis": "TF", "flip": True, "q": "친구가 고민을 털어놓을 때 먼저 나오는 말은?",
+     "opts": [("T", "그래서 어떤 방법들이 있어? 같이 따져 보자"), ("F", "진짜 속상했겠다, 많이 힘들었지?")]},
+    {"axis": "SN", "flip": False, "q": "새 소식을 볼 때 먼저 눈에 들어오는 건?",
+     "opts": [("S", "무슨 일이 있었는지, 사실과 숫자"), ("N", "왜 생겼는지, 앞으로 어떤 흐름일지")]},
+    {"axis": "JP", "flip": True, "q": "여행을 앞두고 나는 보통?",
+     "opts": [("J", "동선과 예약 시간을 미리 정해 둔다"), ("P", "큰 틀만 잡고 현지에서 끌리는 대로")]},
+    {"axis": "SN", "flip": False, "q": "새로운 앱·가전 사용법을 익힐 때?",
+     "opts": [("S", "예시나 단계별 순서를 따라 해 본다"), ("N", "전체 구조와 원리부터 머릿속에 그린다")]},
+    {"axis": "EI", "flip": True, "q": "주말 약속이 갑자기 취소됐을 때?",
+     "opts": [("E", "아쉽다! 다른 사람한테 연락해 본다"), ("I", "오히려 좋아! 혼자 쉴 시간이 생겼다")]},
+    {"axis": "JP", "flip": False, "q": "주말에 할 일이 여럿이면?",
+     "opts": [("J", "순서를 정해 하나씩 끝낸다"), ("P", "기분 따라 손 가는 것부터 한다")]},
+    {"axis": "TF", "flip": True, "q": "단톡방에서 의견이 갈릴 때 더 신경 쓰이는 건?",
+     "opts": [("T", "누구 말이 맞는지, 근거와 논리"), ("F", "분위기가 상하지 않았는지, 사람들 마음")]},
+    {"axis": "EI", "flip": False, "q": "회의가 끝난 뒤 나는?",
+     "opts": [("E", "사람들 의견을 더 들어 보고 싶다"), ("I", "혼자 정리할 시간이 필요하다")]},
+    {"axis": "JP", "flip": True, "q": "평일 저녁 약속을 잡는 스타일은?",
+     "opts": [("J", "며칠 전엔 미리 시간·장소를 확정해야 편하다"), ("P", "그날 컨디션 보고 번개로 잡는 게 좋다")]},
+    {"axis": "TF", "flip": False, "q": "동료가 실수했을 때 먼저 할 일은?",
+     "opts": [("T", "원인과 재발 방지를 짚기"), ("F", "당황했을 마음을 먼저 챙기기")]},
+    {"axis": "SN", "flip": True, "q": "물건을 살 때 먼저 보는 건?",
+     "opts": [("S", "스펙과 후기의 숫자"), ("N", "쓰는 모습을 상상한 느낌")]},
+]
+# 최종 목표 유형 ESFJ: EI 2:1(비슷해요) · SN 3:0(확실) · TF 2:1(비슷해요) · JP 3:0(확실)
+DESIRED_QUIZ_ANSWERS = ["E", "F", "S", "J", "S", "E", "J", "F", "I", "J", "T", "S"]
 CHROME_CANDIDATES = [
     "/workspace/.cache/cft/chrome-linux64/chrome",
     str(Path.home() / ".cache/ms-playwright/chromium"),
@@ -132,19 +168,22 @@ def main() -> int:
         page.screenshot(path=str(PREV / "mobile-main-v2.png"))
         check("스크린샷 mobile-main-v2.png 저장", (PREV / "mobile-main-v2.png").is_file())
 
-        # 더 보기
+        # 소식 3개 더 보기 — 한 번 펼치면 비활성 끝 안내 (접기 없음)
+        check("첫 화면 더 보기 버튼 라벨 '소식 3개 더 보기'", page.inner_text("#moreLabel").strip() == "소식 3개 더 보기", page.inner_text("#moreLabel"))
+        check("첫 화면 더 보기 버튼 활성", not page.is_disabled("#moreBtn") and page.get_attribute("#moreBtn", "aria-expanded") == "false")
         page.click("#moreBtn")
         page.wait_for_timeout(700)
         vis_ids = page.evaluate("() => Array.from(document.querySelectorAll('.card:not([hidden])')).map(c => c.dataset.id)")
-        check("'더 보기' 후 6장 모두 보임(순서 유지)", vis_ids == EXPECTED_ORDER, str(vis_ids))
-        check("'더 보기' 라벨 '접기'로 바뀜", page.inner_text("#moreLabel").strip() == "접기", page.inner_text("#moreLabel"))
+        check("'소식 3개 더 보기' 후 6장 모두 보임(순서 유지)", vis_ids == EXPECTED_ORDER, str(vis_ids))
+        check("펼친 뒤 버튼 disabled + aria-expanded=true", page.is_disabled("#moreBtn") and page.get_attribute("#moreBtn", "aria-expanded") == "true")
+        check("펼친 뒤 끝 안내 문구 표시", page.inner_text("#moreLabel").strip() == MORE_END_TEXT, page.inner_text("#moreLabel"))
+        page.evaluate("document.getElementById('moreBtn').click()")  # 비활성 버튼은 눌러도 아무 일 없음
+        page.wait_for_timeout(200)
+        check("비활성 더 보기 버튼을 눌러도 6장·끝 안내 그대로",
+              page.locator(".card:visible").count() == 6 and page.inner_text("#moreLabel").strip() == MORE_END_TEXT and page.is_disabled("#moreBtn"))
         check("더 보기 후 가로 넘침 없음", overflow_ok(page))
-        page.evaluate("window.scrollTo(0, 0)")
-        page.wait_for_timeout(150)
-        page.click("#moreBtn")  # 다시 접고 펼친 상태로 두기 위해 한 번 더
-        page.click("#moreBtn")
-        page.wait_for_timeout(700)
         page.screenshot(path=str(PREV / "mobile-expanded-v2.png"))
+        check("스크린샷 mobile-expanded-v2.png 저장", (PREV / "mobile-expanded-v2.png").is_file())
         page.evaluate("document.getElementById('moreBtn').scrollIntoView({block:'start'})")
         page.wait_for_timeout(200)
 
@@ -290,6 +329,216 @@ def main() -> int:
         check("모바일 밝은: 4xx/5xx 요청 0", len(errs["bad"]) == 0, str(errs["bad"][:3]))
         ctx.close()
 
+        # ══════════════════════════ 5b) 12문항 가볍게 보기 + 레거시 4문항 localStorage 호환 ══════════════════════════
+        data_json = json.loads((ROOT / "data" / "2026-12-26.json").read_text(encoding="utf-8"))
+        lens_intj = data_json["items"][0]["lens"]["INTJ"]
+        lens_esfj = data_json["items"][0]["lens"]["ESFJ"]
+        ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2,
+                                  is_mobile=True, has_touch=True, locale="ko-KR", color_scheme="light")
+        page = ctx.new_page()
+        errs_q = {"console": [], "pageerror": [], "bad": []}
+        all_errors["quiz-legacy"] = errs_q
+        attach_error_loggers(page, errs_q)
+        page.goto(base + "/index.html", wait_until="load")
+        page.evaluate("""() => {
+            localStorage.setItem('mbti_type', 'INTJ');
+            localStorage.setItem('mbti_source', 'quiz');
+            localStorage.setItem('quiz_ei', 'E'); localStorage.setItem('quiz_sn', 'N');
+            localStorage.setItem('quiz_tf', 'T'); localStorage.setItem('quiz_jp', 'J');
+        }""")
+        page.reload(wait_until="load")
+        check("레거시 4문항 값(INTJ)이 메인 카드에 그대로 적용(충돌 없음)",
+              "INTJ" in page.inner_text("#chipText") and page.inner_text(".card[data-id=\"light1\"] .lens-text").strip() == lens_intj,
+              page.inner_text("#chipText"))
+        check("새 12문항 결과 키는 아직 없음", page.evaluate(f"localStorage.getItem('{QUIZ_V2_KEY}')") is None)
+        page.click("#mbtiChip")
+        page.wait_for_timeout(200)
+        check("유형 고르기 시트: 12문항 안내 버튼(4문항 검사 문구 없음)",
+              "12문항" in page.inner_text("#toQuiz") and "4문항 검사" not in page.inner_text("#toQuiz"), page.inner_text("#toQuiz"))
+        check("레거시 4문항 결과가 있으면 새 12문항 안내 표시",
+              page.is_visible("#legacyNote") and "새 12문항으로 다시 골라 보세요" in page.inner_text("#legacyNote"), page.inner_text("#legacyNote"))
+        page.click("#toQuiz")
+        page.wait_for_timeout(200)
+        check("12문항 화면 열림(1 / 12)", page.is_visible("#quizView") and page.is_hidden("#pickerView") and page.inner_text("#quizStep").strip() == "1 / 12", page.inner_text("#quizStep"))
+        check("1번 문항 '이전 문항' 버튼 비활성", page.is_disabled("#quizPrev"))
+        check("12문항 화면에 '정식 검사'·'공식 MBTI 검사' 표현 없음",
+              not re.search(r"정식 검사|공식 MBTI", page.inner_text("body")))
+        check("12문항 화면에 '가볍게 보는 참고용' 문구", "가볍게 보는 참고용" in page.inner_text("#quizView"))
+        prog = page.evaluate("""() => ({role:document.getElementById('quizBar').getAttribute('role'),
+            min:document.getElementById('quizBar').getAttribute('aria-valuemin'), max:document.getElementById('quizBar').getAttribute('aria-valuemax'),
+            now:document.getElementById('quizBar').getAttribute('aria-valuenow'), label:document.getElementById('quizBar').getAttribute('aria-label')})""")
+        check("진행 막대 role=progressbar · 최대 12 · 현재 1", prog["role"] == "progressbar" and prog["max"] == "12" and prog["now"] == "1", str(prog))
+
+        def quiz_snapshot():
+            return page.evaluate("""() => {
+                const qv = document.getElementById('quizView');
+                const fill = document.getElementById('quizBarFill').getBoundingClientRect();
+                const track = document.getElementById('quizBar').getBoundingClientRect();
+                const foot = document.querySelector('#quizPlay .quizfoot').getBoundingClientRect();
+                const ans = Array.from(document.querySelectorAll('#quizAnswers .answer')).map(b => ({
+                    letter: b.dataset.letter, text: b.querySelector('span').textContent.trim(),
+                    pressed: b.getAttribute('aria-pressed'), top: Math.round(b.getBoundingClientRect().top),
+                    h: Math.round(b.getBoundingClientRect().height) }));
+                return {step: document.getElementById('quizStep').textContent.trim(), now: document.getElementById('quizBar').getAttribute('aria-valuenow'),
+                    barRatio: track.width > 0 ? Math.round((fill.width / track.width) * 100) / 100 : 0, q: document.getElementById('quizQ').textContent.trim(),
+                    ans, prevDisabled: document.getElementById('quizPrev').disabled,
+                    prevH: Math.round(document.getElementById('quizPrev').getBoundingClientRect().height),
+                    closeH: Math.round(document.getElementById('quizBack').getBoundingClientRect().height),
+                    qvScroll: qv.scrollHeight, qvClient: qv.clientHeight, footBottom: Math.round(foot.bottom), vh: window.innerHeight };
+            }""")
+
+        observations = []
+        all_heights = []
+
+        def observe(i):
+            exp = EXPECTED_QUIZ[i]
+            snap = quiz_snapshot()
+            display = list(reversed(exp["opts"])) if exp["flip"] else list(exp["opts"])
+            got = [(a["letter"], a["text"]) for a in snap["ans"]]
+            check(f"Q{i+1} 문항·보기 순서 일치(flip={exp['flip']})", snap["q"] == exp["q"] and got == display and len(snap["ans"]) == 2 and snap["ans"][0]["top"] < snap["ans"][1]["top"],
+                  f"q={snap['q']!r} got={got!r}")
+            check(f"Q{i+1} 진행 표시 {i+1} / 12 + 진행 막대", snap["step"] == f"{i+1} / 12" and snap["now"] == str(i+1)
+                  and abs(snap["barRatio"] - round((i+1) / 12, 2)) <= 0.04, f"step={snap['step']} now={snap['now']} bar={snap['barRatio']}")
+            check(f"Q{i+1} 모바일 390×844 한 화면에 들어옴(스크롤 없음)", snap["qvScroll"] <= snap["qvClient"] + 1 and snap["footBottom"] <= snap["vh"],
+                  f"scroll={snap['qvScroll']} client={snap['qvClient']} footBottom={snap['footBottom']}")
+            check(f"Q{i+1} 이전 문항 버튼 상태", snap["prevDisabled"] == (i == 0), str(snap["prevDisabled"]))
+            observations.append({"i": i, "axis": exp["axis"], "q": snap["q"], "first": snap["ans"][0]["letter"],
+                                 "order": [a["letter"] for a in snap["ans"]]})
+            all_heights.extend([snap["prevH"], snap["closeH"]] + [a["h"] for a in snap["ans"]])
+            return snap
+
+        def click_answer(letter):
+            page.click(f'#quizAnswers .answer[data-letter="{letter}"]')
+            page.wait_for_timeout(120)
+
+        for i in range(0, 5):
+            observe(i)
+            click_answer(DESIRED_QUIZ_ANSWERS[i])
+        # Q6: 일부러 반대쪽(I)을 골랐다가 '이전 문항'으로 돌아와 E 로 바꾼다
+        snap6 = observe(5)
+        order6 = [a["letter"] for a in snap6["ans"]]
+        click_answer("I")
+        check("Q6 임시 선택 후 Q7(7 / 12)로 이동", page.inner_text("#quizStep").strip() == "7 / 12", page.inner_text("#quizStep"))
+        page.click("#quizPrev")
+        page.wait_for_timeout(150)
+        back6 = quiz_snapshot()
+        check("'이전 문항' → Q6(6 / 12)으로 복귀", back6["step"] == "6 / 12" and back6["q"] == EXPECTED_QUIZ[5]["q"], str(back6["step"]))
+        check("'이전 문항' 왕복 시 Q6 보기 순서 고정", [a["letter"] for a in back6["ans"]] == order6, str([a["letter"] for a in back6["ans"]]))
+        check("'이전 문항' 복귀 시 직전 선택 I 가 표시됨", next(a["pressed"] for a in back6["ans"] if a["letter"] == "I") == "true", str(back6["ans"]))
+        click_answer("E")
+        check("Q6 답을 E 로 바꾸면 Q7(7 / 12)로 진행", page.inner_text("#quizStep").strip() == "7 / 12", page.inner_text("#quizStep"))
+        for i in range(6, 10):
+            observe(i)
+            click_answer(DESIRED_QUIZ_ANSWERS[i])
+        # Q11: 일부러 F 를 골랐다가 Q12 에서 '이전 문항'으로 돌아와 T 로 바꾼다(TF 3:0 → 2:1 로 바뀜)
+        snap11 = observe(10)
+        order11 = [a["letter"] for a in snap11["ans"]]
+        click_answer("F")
+        check("Q11 임시 선택 후 Q12(12 / 12)로 이동", page.inner_text("#quizStep").strip() == "12 / 12", page.inner_text("#quizStep"))
+        page.click("#quizPrev")
+        page.wait_for_timeout(150)
+        back11 = quiz_snapshot()
+        check("'이전 문항' → Q11(11 / 12)으로 복귀", back11["step"] == "11 / 12" and back11["q"] == EXPECTED_QUIZ[10]["q"], str(back11["step"]))
+        check("'이전 문항' 왕복 시 Q11 보기 순서 고정", [a["letter"] for a in back11["ans"]] == order11, str([a["letter"] for a in back11["ans"]]))
+        check("'이전 문항' 복귀 시 직전 선택 F 가 표시됨", next(a["pressed"] for a in back11["ans"] if a["letter"] == "F") == "true", str(back11["ans"]))
+        click_answer("T")
+        check("Q11 답을 T 로 바꾸면 Q12(12 / 12)로 진행", page.inner_text("#quizStep").strip() == "12 / 12", page.inner_text("#quizStep"))
+        observe(11)
+        click_answer(DESIRED_QUIZ_ANSWERS[11])
+        page.wait_for_timeout(250)
+
+        # 배치·편향 검증
+        axes_seq = [o["axis"] for o in observations]
+        check("12문항 모두 관찰됨", len(observations) == 12, str(len(observations)))
+        check("같은 축 문항이 연달아 나오는 경우 0건", all(a != b for a, b in zip(axes_seq, axes_seq[1:])), str(axes_seq))
+        first_letters = [o["first"] for o in observations]
+        pos_first = sum(1 for l in first_letters if l in ("E", "S", "T", "J"))
+        check("E/S/T/J 보기가 첫 번째인 문항이 0도 12도 아님(섞임)", 0 < pos_first < 12, f"{pos_first}/12 {first_letters}")
+        for axis in ("EI", "SN", "TF", "JP"):
+            fl = [next(o["first"] for o in observations if o["i"] == k) for k in range(12) if EXPECTED_QUIZ[k]["axis"] == axis]
+            pos = [l for l in fl if l in ("E", "S", "T", "J")]
+            check(f"{axis} 축 3문항: 양쪽 순서 모두 존재(첫 보기 {fl})", 0 < len(pos) < 3, str(fl))
+        check("12문항 버튼 터치 높이 모두 >= 44px", all(h >= 44 for h in all_heights), str(sorted(set(all_heights))))
+
+        # 결과 화면
+        res = page.evaluate("""() => {
+            const qv = document.getElementById('quizView');
+            const rows = Array.from(document.querySelectorAll('#quizAxes .axrow')).map(li => ({
+                axis: li.dataset.axis, strength: li.dataset.strength,
+                dom: li.querySelector('.axdom').textContent.trim(), vs: li.querySelector('.axvs').textContent.trim(),
+                oth: li.querySelector('.axoth').textContent.trim(), badge: li.querySelector('.axbadge').textContent.trim(),
+                note: (li.querySelector('.axnote') || {}).textContent || '' }));
+            return {visible: !document.getElementById('quizResult').hidden, playHidden: document.getElementById('quizPlay').hidden,
+                code: document.getElementById('quizResCode').textContent.trim(), nick: document.getElementById('quizResNick').textContent.trim(),
+                sub: document.getElementById('quizResSub').textContent.trim(), rows, text: document.getElementById('quizResult').innerText,
+                step: document.getElementById('quizStep').textContent.trim(), now: document.getElementById('quizBar').getAttribute('aria-valuenow'),
+                qvScroll: qv.scrollHeight, qvClient: qv.clientHeight,
+                btnHeights: Array.from(document.querySelectorAll('#quizResult button')).map(b => ({id:b.id, h:Math.round(b.getBoundingClientRect().height)})),
+                chip: document.getElementById('chipText').textContent.trim(),
+                lensText: document.querySelector('.card[data-id=\"light1\"] .lens-text').textContent.trim(),
+                lensWho: document.querySelector('.card[data-id=\"light1\"] .lens-who').textContent.trim(),
+                banned: /정식 검사|공식 MBTI/.test(document.body.innerText),
+                ls: {type: localStorage.getItem('mbti_type'), source: localStorage.getItem('mbti_source'),
+                     v2: localStorage.getItem('mbti_quiz_v2_result'), quiz_ei: localStorage.getItem('quiz_ei')} };
+        }""")
+        check("12문항 완료 → 결과 화면 표시(문항 화면 숨김)", res["visible"] and res["playHidden"])
+        check("결과 유형 ESFJ · 사교적인 외교관", res["code"] == "ESFJ" and res["nick"] == "사교적인 외교관", f"{res['code']} {res['nick']}")
+        check("결과 화면에 '가볍게 보는 참고용' 문구", "가볍게 보는 참고용" in res["text"], res["text"][:120])
+        check("결과·본문에 '정식 검사'·'공식 MBTI 검사' 표현 없음", not res["banned"])
+        check("결과 화면 진행 12 / 12 · 막대 100%", res["step"] == "12 / 12" and res["now"] == "12", f"{res['step']} {res['now']}")
+        check("결과 화면 모바일 한 화면에 들어옴", res["qvScroll"] <= res["qvClient"] + 1, f"{res['qvScroll']} / {res['qvClient']}")
+        check("결과 화면 버튼 터치 높이 >= 44px", all(b["h"] >= 44 for b in res["btnHeights"]), str(res["btnHeights"]))
+        expected_rows = {
+            "EI": ("E", "2 : 1", "I", "비슷해요", "반대쪽 I 성향도 조금 있어요"),
+            "SN": ("S", "3 : 0", "N", "확실", ""),
+            "TF": ("F", "2 : 1", "T", "비슷해요", "반대쪽 T 성향도 조금 있어요"),
+            "JP": ("J", "3 : 0", "P", "확실", ""),
+        }
+        check("결과 축별 행 4개(EI·SN·TF·JP)", [r["axis"] for r in res["rows"]] == ["EI", "SN", "TF", "JP"], str([r["axis"] for r in res["rows"]]))
+        for r in res["rows"]:
+            d, vs, o, badge, note = expected_rows[r["axis"]]
+            check(f"축 {r['axis']} 기울기 {d} {vs} {o} → {badge}" + (" + 반대쪽 안내" if note else ""),
+                  (r["dom"], r["vs"], r["oth"], r["badge"], r["note"].strip()) == (d, vs, o, badge, note),
+                  str(r))
+        check("2:1 축에는 반대쪽 성향 안내 포함, 3:0 축은 안내 없음",
+              all((r["note"].strip() != "") == (r["vs"] == "2 : 1") for r in res["rows"]), str(res["rows"]))
+        try:
+            v2 = json.loads(res["ls"]["v2"] or "null")
+        except Exception:
+            v2 = None
+        check("localStorage mbti_type=ESFJ · mbti_source=quiz12 (새 버전 키 연동)", res["ls"]["type"] == "ESFJ" and res["ls"]["source"] == "quiz12", str(res["ls"])[:160])
+        check("localStorage mbti_quiz_v2_result: version 2 · type ESFJ · 최종 응답 배열 일치",
+              isinstance(v2, dict) and v2.get("version") == 2 and v2.get("type") == "ESFJ" and v2.get("answers") == DESIRED_QUIZ_ANSWERS,
+              str(v2)[:300])
+        check("localStorage mbti_quiz_v2_result 축별 집계(3:0 확실 / 2:1 비슷해요)",
+              isinstance(v2, dict) and [(a.get("axis"), a.get("dominant"), a.get("dominantCount"), a.get("otherCount"), a.get("strength")) for a in v2.get("axes", [])]
+              == [("EI", "E", 2, 1, "비슷해요"), ("SN", "S", 3, 0, "확실"), ("TF", "F", 2, 1, "비슷해요"), ("JP", "J", 3, 0, "확실")],
+              str(v2)[:300])
+        check("레거시 키 quiz_ei 는 덮어쓰지 않음", res["ls"]["quiz_ei"] == "E", str(res["ls"]["quiz_ei"]))
+        check("12문항 완료 즉시 메인 칩·카드 한 줄이 ESFJ 로 반영", "ESFJ" in res["chip"] and res["lensWho"] == "ESFJ" and res["lensText"] == lens_esfj,
+              f"{res['chip']} / {res['lensWho']} / {res['lensText'][:40]}")
+
+        # 다시 해 보기 → 처음부터, 뒤로 가기 → 유형 고르기(레거시 안내는 이제 숨김)
+        page.click("#quizAgain")
+        page.wait_for_timeout(150)
+        check("'다시 해 보기' → Q1(1 / 12)부터 새로 시작", page.is_visible("#quizPlay") and page.is_hidden("#quizResult") and page.inner_text("#quizStep").strip() == "1 / 12")
+        check("'다시 해 보기' 후 이전 선택 표시 없음", page.evaluate("Array.from(document.querySelectorAll('#quizAnswers .answer')).every(b => b.getAttribute('aria-pressed') === 'false')") )
+        page.click("#quizBack")
+        page.wait_for_timeout(150)
+        check("12문항 뒤 '유형 고르기로' → 유형 시트 열림 · 레거시 안내 숨김", page.is_visible("#pickerView") and page.is_hidden("#legacyNote"))
+        page.click("#pickerBack")
+        page.wait_for_timeout(100)
+        page.reload(wait_until="load")
+        check("새로고침 후 ESFJ 유지(칩 + 카드 한 줄)",
+              "ESFJ" in page.inner_text("#chipText") and page.inner_text(".card[data-id=\"light1\"] .lens-text").strip() == lens_esfj,
+              page.inner_text("#chipText"))
+        page.click("#mbtiChip")
+        page.wait_for_timeout(150)
+        check("새로고침 뒤 유형 시트에 레거시 안내 없음", page.is_hidden("#legacyNote"))
+        check("12문항·레거시 흐름 콘솔 오류 0 / 예외 0 / 4xx 0", not (errs_q["console"] or errs_q["pageerror"] or errs_q["bad"]),
+              str(errs_q["console"][:2] + errs_q["pageerror"][:2] + errs_q["bad"][:2]))
+        ctx.close()
+
         # ══════════════════════════ 6) 모바일 · 어두운 모드 ══════════════════════════
         ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2,
                                   is_mobile=True, has_touch=True, locale="ko-KR", color_scheme="dark")
@@ -301,6 +550,16 @@ def main() -> int:
         bg = page.evaluate("getComputedStyle(document.body).backgroundColor")
         check("다크 모드 배경 적용", bg == "rgb(14, 21, 54)", bg)
         check("다크 모드: 가로 넘침 없음", overflow_ok(page))
+        page.click("#mbtiChip")
+        page.wait_for_timeout(150)
+        check("다크(새 localStorage): 레거시 4문항 안내 숨김", page.is_hidden("#legacyNote"))
+        page.click("#toQuiz")
+        page.wait_for_timeout(150)
+        check("다크: 12문항 화면 1 / 12 열림 · 가로 넘침 없음", page.inner_text("#quizStep").strip() == "1 / 12" and overflow_ok(page))
+        page.click("#quizBack")
+        page.wait_for_timeout(100)
+        page.click("#pickerBack")
+        page.wait_for_timeout(100)
         page.click('#pollOpts .pollopt[data-choice="T"]')
         page.wait_for_timeout(200)
         try:
@@ -331,6 +590,8 @@ def main() -> int:
         page.click("#moreBtn")
         page.wait_for_timeout(500)
         check("데스크톱: 더 보기 후 6장 보임", page.locator(".card:visible").count() == 6)
+        check("데스크톱: 펼친 뒤 버튼 disabled + 끝 안내", page.is_disabled("#moreBtn") and page.inner_text("#moreLabel").strip() == MORE_END_TEXT,
+              page.inner_text("#moreLabel"))
         check("데스크톱: 더 보기 후 가로 넘침 없음", overflow_ok(page))
         check("데스크톱: 콘솔 오류 0", len(errs["console"]) == 0 and len(errs["pageerror"]) == 0 and len(errs["bad"]) == 0,
               str(errs["console"][:2] + errs["pageerror"][:2] + errs["bad"][:2]))

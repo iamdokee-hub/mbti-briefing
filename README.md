@@ -11,7 +11,7 @@
 ## 구성 (안 A + 디자인 3+α · 안 B)
 
 - 하루 6건 = **가벼운 소셜·생활 2 + 핵심 시사 2 + 유연 1~2** (가벼운 주제를 **맨 위**, 핵심 시사를 **가운데**, 유연 주제를 아래)
-- 기본 노출 3장 = 가벼운 2 + 핵심 시사 1(생활경제) → `더 보기`로 나머지 3장(핵심 시사 2 + 유연 2)
+- 기본 노출 3장 = 가벼운 2 + 핵심 시사 1(생활경제) → `소식 3개 더 보기`로 나머지 3장(핵심 시사 2 + 유연 2). 6건을 모두 펼치면 버튼은 비활성 `오늘 소식은 여기까지예요 · 내일 아침에 새 소식이 와요` 안내로 바뀜
 - **오늘의 2택 투표 1개**(서버 없음 · `localStorage`만 · 가짜 집계 퍼센트 없음) — T(파랑) / F(핑크) 색 분리 + **T·F 배지와 보기 문구**를 함께 둔 버튼
 - **첫 화면 2줄 리드(`hero`)** — 1줄: 오늘의 한 줄 요약(검증된 카드에서만) · 2줄: 오늘의 T/F 질문 미리보기(→ `#poll`로 스크롤)
 - **날짜별 OG 카드 `og/YYYY-MM-DD.png`** — `scripts/make_og.py`가 날짜·질문·T/F 보기를 1200×630으로 그림(사진·로고 없음). 루트 `/`는 고정 `og-image.png`, 날짜 페이지 `/YYYY-MM-DD/`는 `og/YYYY-MM-DD.png`
@@ -43,7 +43,7 @@ mbti-briefing/
 │  ├─ make_og.py                  data/*.json → og/YYYY-MM-DD.png (1200×630, Pillow + 한글 폰트)
 │  ├─ make_audio.py               data/*.json → audio/YYYY-MM-DD/*.mp3 (8개) + audio/today.mp3 (원자적 교체)
 │  ├─ fetch_trends.py             구글 트렌드 KR 일간 RSS 후보 수집
-│  └─ verify_mvp.py               헤드리스 Chrome 검증 스크립트 (67개 체크 + 스크린샷)
+│  └─ verify_mvp.py               헤드리스 Chrome 검증 스크립트 (174개 체크 + 스크린샷)
 └─ .github/workflows/daily-briefing.yml   매일 KST 06:00 빌드 → GitHub Pages 배포
 ```
 
@@ -59,6 +59,7 @@ python3 scripts/generate.py                                     # index.html + 2
 python3 scripts/make_og.py --date 2026-12-26                    # (단독) OG 카드만 다시 그리기 · --all 은 전체 날짜
 python3 scripts/verify_mvp.py                                   # 헤드리스 Chrome 검증 (로컬 서버)
 python3 live-check-v3/verify_v3.py local                        # v3 디자인 검증 (_site/ 하위 경로 미리보기)
+python3 live-check-v4/verify_v4.py local                        # v4(12문항 · 소식 3개 더 보기) 검증
 ```
 
 `generate.py`는 빌드 전에 아래를 검증하고, 하나라도 어기면 0이 아닌 코드로 멈춥니다(CI fail-safe).
@@ -102,9 +103,18 @@ python3 live-check-v3/verify_v3.py local                        # v3 디자인 �
 
 검증: `live-check-v3/verify_v3.py` (179개 체크) + 기존 `scripts/verify_mvp.py` (67/67).
 
+## v4 기능 (2026-12-26 · 수첩 `① 안 A` + `⑤ 개르 실행`)
+
+1. **`MBTI 고르기` 12문항(가볍게 보는 참고용)** — E/I·S/N·T/F·J/P 각 3문항, 축이 연달아 겹치지 않게 섞은 고정 순서. 12개 응답을 배열(`answers[i]`)에 저장하고 마지막에 축별 다수결(3:0 확실 / 2:1 비슷해요)로 집계한다. `1 / 12` 진행 표시 + 진행 막대 + `이전 문항` 버튼(1번 문항 비활성, 44px 이상). 문항별 고정 `flip` 으로 E/S/T/J 보기가 항상 첫 번째에 오지 않게 하고, `이전 문항` 왕복 시 보기 순서는 그대로다. 결과 화면에 유형·축별 기울기·2:1 반대쪽 성향 안내를 보여 주고, `가볍게 보는 참고용` 문구를 유지한다(‘정식 검사’·‘공식 MBTI 검사’ 표현 없음).
+2. **`소식 3개 더 보기` 버튼 + 끝 안내** — 첫 화면 3건, 버튼 한 번으로 예비 3건까지 총 6건 공개(안 A: 하루 1회 총 6개). 펼친 뒤 버튼은 `disabled` + `오늘 소식은 여기까지예요 · 내일 아침에 새 소식이 와요` 안내로 바뀐다. 읽음 흐림·3회 스키마·cron 사본은 이번 범위에서 제외.
+
+검증: `scripts/verify_mvp.py` (174/174) + `live-check-v4/verify_v4.py` (로컬/라이브). 스크린샷은 `live-check-v4/` 에 저장.
+
 ## 구현 메모
 
-- **기존 키 유지**: `mbti_type`, `mbti_source`, `quiz_ei`, `quiz_sn`, `quiz_tf`, `quiz_jp`. 추가: `mbti_last_visit`, `mbti_install_tip_dismissed`, **`mbti_mvp_vote_2026-12-26`**.
+- **기존 키 유지**: `mbti_type`, `mbti_source`, `quiz_ei`, `quiz_sn`, `quiz_tf`, `quiz_jp`. 추가: `mbti_last_visit`, `mbti_install_tip_dismissed`, **`mbti_mvp_vote_2026-12-26`**, **`mbti_quiz_v2_result`**(12문항 결과 배열·축별 집계 JSON, version 2).
+- **12문항 결과 저장**: `mbti_quiz_v2_result` 에 `{version:2, type, source:'quiz12', axes, answers, at}` 를 저장하고, 메인 카드가 읽는 `mbti_type`·`mbti_source` 도 함께 갱신한다. 4문항 시절 `mbti_source='quiz'` 값만 있고 새 키가 없으면 유형 고르기 시트에 `예전 4문항 결과가 저장돼 있어요 · 새 12문항으로 다시 골라 보세요` 안내를 띄운다. 서버 전송 없음 · 기기 내부 저장만.
+- **소식 3개 더 보기**: `moreOpen` 한 방향. 펼치면 버튼 `disabled` + 끝 안내 문구. `본문·오디오·뉴스 카드·OG·privacy.html` 무변경.
 - **오늘의 2택 투표** (`#poll`): 서버·집계 없음. 선택은 `localStorage`에만 저장, 퍼센트·득표수 같은 가짜 집계 숫자 없음. 새로고침해도 선택 유지.
 - **읽어 주기**: 인트로 + 현재 보이는 카드 순서대로 공용 MP3(최대 7개) 재생. 재생 중 카드 강조 + `scrollIntoView`.
 - **어제 기준 배너**: 루트 페이지에서 서울 날짜가 에디션 날짜와 다르면 `어제 기준 브리핑이에요 · 오늘 소식을 준비 중이에요` 표시.
