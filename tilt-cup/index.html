@@ -8,26 +8,24 @@
 <style>
   /*
     Look exploration (three distinct physical objects):
-    1. A clear sunlit drinking glass filled with ice water on a cool slate coaster (clear sky-cyan water, crisp white specular highlights, pale mist ground)
+    1. A clear sunlit drinking glass filled with chilled water (clear sky-cyan water, crisp meniscus highlight, delicate ml ticks, pale mist ground)
     2. A terracotta desk mug of roasted barley tea (warm clay, amber liquid)
-    3. A gym stainless tumbler with matte navy cap and measurement ticks (steel gray, electric blue)
-    Chosen: #1 Clear sunlit water glass — matches "물컵에 물이 있고 실제 기울여서 마시는거" edge-to-edge.
-    Light ground: sunlit frosted morning glass mist (#EAF6FF -> #D8EEFC); water is vivid translucent cerulean (#1FA3EC -> #0B6CB8).
-    Dark ground: moonlight kitchen glass (#091826 -> #0E2538); water is luminous deep aqua (#1B8ED1 -> #074C82).
-    Layout: The full viewport IS the glass opening; minimal floating status pill at top, giant sloshing water canvas center-stage, tactile glass controls docked at bottom above safe area.
+    3. A gym stainless tumbler with matte navy cap (steel gray, electric blue)
+    Chosen: #1 Clear sunlit water glass — matches "물컵에 물이 있고 실제 기울여서 마시는거" edge-to-edge with calm realistic fluid physics and real pouring/gulping sound design.
   */
 
   :root {
-    --bg-top: #EDF7FF;
-    --bg-bottom: #CBE8FA;
+    --bg-top: #F2F9FF;
+    --bg-bottom: #D4ECFC;
     --ink: #0A2540;
-    --ink-soft: #2C4F6E;
-    --glass-fill: rgba(255, 255, 255, 0.58);
-    --glass-border: rgba(255, 255, 255, 0.85);
-    --glass-shadow: 0 12px 36px rgba(11, 108, 184, 0.14);
-    --water-top: #46C2FF;
-    --water-mid: #1698E2;
-    --water-deep: #075FA8;
+    --ink-soft: #315472;
+    --glass-fill: rgba(255, 255, 255, 0.60);
+    --glass-border: rgba(255, 255, 255, 0.88);
+    --glass-shadow: 0 10px 30px rgba(11, 108, 184, 0.12);
+    --water-top: #4DC7FF;
+    --water-mid: #179BE4;
+    --water-deep: #065FA8;
+    --water-rim: rgba(255, 255, 255, 0.78);
     --accent: #0969B8;
     --accent-press: #064E8A;
     --accent-ink: #FFFFFF;
@@ -37,9 +35,9 @@
     --warn-bg: rgba(163, 71, 0, 0.12);
     --err: #B02030;
     --err-bg: rgba(176, 32, 48, 0.12);
-    --cup-rim: rgba(255, 255, 255, 0.92);
-    --cup-outline: rgba(10, 37, 64, 0.14);
-    --chip-bg: rgba(255, 255, 255, 0.72);
+    --cup-outline: rgba(10, 37, 64, 0.16);
+    --tick-ink: rgba(10, 37, 64, 0.38);
+    --chip-bg: rgba(255, 255, 255, 0.76);
     --chip-active: #0A2540;
     --chip-active-ink: #FFFFFF;
   }
@@ -52,10 +50,11 @@
       --ink-soft: #A8CCE6;
       --glass-fill: rgba(15, 42, 64, 0.62);
       --glass-border: rgba(146, 205, 245, 0.24);
-      --glass-shadow: 0 14px 40px rgba(0, 0, 0, 0.42);
+      --glass-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
       --water-top: #48C8FF;
       --water-mid: #1789CF;
       --water-deep: #064072;
+      --water-rim: rgba(215, 242, 255, 0.68);
       --accent: #3FB4FF;
       --accent-press: #2398E6;
       --accent-ink: #041524;
@@ -65,9 +64,9 @@
       --warn-bg: rgba(255, 194, 117, 0.16);
       --err: #FF99A4;
       --err-bg: rgba(255, 153, 164, 0.16);
-      --cup-rim: rgba(190, 230, 255, 0.35);
       --cup-outline: rgba(190, 230, 255, 0.22);
-      --chip-bg: rgba(19, 49, 74, 0.76);
+      --tick-ink: rgba(210, 235, 255, 0.36);
+      --chip-bg: rgba(19, 49, 74, 0.78);
       --chip-active: #EFF7FF;
       --chip-active-ink: #071522;
     }
@@ -87,9 +86,19 @@
     height: 100%;
     height: 100dvh;
     overflow: hidden;
-    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
     color: var(--ink);
     background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+  }
+
+  #waterCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    z-index: 0;
+    touch-action: none;
   }
 
   .app {
@@ -108,21 +117,11 @@
     z-index: 1;
   }
 
-  #waterCanvas {
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100vh;
-    height: 100dvh;
-    z-index: 0;
-    touch-action: none;
-  }
-
   .top-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     z-index: 3;
     min-width: 0;
   }
@@ -136,13 +135,41 @@
 
   .app-title {
     margin: 0;
-    font-family: "Jua", "Pretendard", sans-serif;
-    font-size: 22px;
-    font-weight: 400;
-    letter-spacing: -0.01em;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
     line-height: 1.15;
     white-space: nowrap;
   }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    appearance: none;
+    border: 1px solid var(--glass-border);
+    background: var(--chip-bg);
+    color: var(--ink);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: var(--glass-shadow);
+    transition: transform 0.1s ease, opacity 0.15s ease;
+  }
+
+  .icon-btn:active { transform: scale(0.94); }
+  .icon-btn.muted { opacity: 0.65; }
 
   .mode-switch {
     display: inline-flex;
@@ -153,7 +180,6 @@
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     box-shadow: var(--glass-shadow);
-    flex-shrink: 0;
   }
 
   .mode-btn {
@@ -162,39 +188,36 @@
     background: transparent;
     color: var(--ink);
     font-family: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    min-height: 44px;
-    padding: 0 14px;
+    font-size: 13px;
+    font-weight: 700;
+    min-height: 38px;
+    padding: 0 12px;
     border-radius: 999px;
     cursor: pointer;
     transition: background 0.18s ease, color 0.18s ease, transform 0.1s ease;
     white-space: nowrap;
   }
 
-  .mode-btn:active {
-    transform: scale(0.96);
-  }
-
+  .mode-btn:active { transform: scale(0.96); }
   .mode-btn.active {
     background: var(--chip-active);
     color: var(--chip-active-ink);
   }
 
   .sensor-strip {
-    margin-top: 10px;
+    margin-top: 8px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 8px 12px;
-    border-radius: 16px;
+    padding: 7px 12px;
+    border-radius: 14px;
     background: var(--glass-fill);
     border: 1px solid var(--glass-border);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    font-size: 13px;
-    line-height: 1.35;
+    font-size: 12.5px;
+    line-height: 1.3;
     z-index: 3;
     min-width: 0;
   }
@@ -202,14 +225,14 @@
   .sensor-state {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     min-width: 0;
     font-weight: 600;
   }
 
   .sensor-dot {
-    width: 9px;
-    height: 9px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
     flex-shrink: 0;
     background: var(--ink-soft);
@@ -223,10 +246,9 @@
   .sensor-strip.err .sensor-dot { background: var(--err); }
 
   .sensor-nums {
-    font-family: "JetBrains Mono", ui-monospace, monospace;
-    font-size: 12px;
+    font-family: ui-monospace, "SF Mono", "JetBrains Mono", monospace;
+    font-size: 11.5px;
     font-weight: 600;
-    color: inherit;
     white-space: nowrap;
     opacity: 0.92;
   }
@@ -246,7 +268,7 @@
 
   .readout-card {
     text-align: center;
-    padding: 10px 18px;
+    padding: 10px 20px 12px;
     border-radius: 22px;
     background: var(--glass-fill);
     border: 1px solid var(--glass-border);
@@ -257,38 +279,66 @@
     margin-top: 8px;
   }
 
-  .pct {
-    font-family: "JetBrains Mono", "Pretendard", monospace;
+  .pct-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .ml-num {
+    font-family: ui-monospace, "SF Mono", "JetBrains Mono", monospace;
     font-size: 46px;
     font-weight: 700;
     letter-spacing: -0.04em;
     line-height: 1.05;
   }
 
+  .ml-unit {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+
   .sub-note {
-    margin-top: 4px;
-    font-size: 14px;
+    margin-top: 3px;
+    font-size: 13.5px;
     font-weight: 600;
     color: var(--ink-soft);
   }
+
+  .sip-state-pill {
+    margin-top: 8px;
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(9, 105, 184, 0.12);
+    color: var(--accent);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .sip-state-pill.show { opacity: 1; }
 
   .sip-banner {
     position: absolute;
     top: 46%;
     left: 50%;
-    transform: translate(-50%, -50%) scale(0.92);
-    padding: 16px 24px;
+    transform: translate(-50%, -50%) scale(0.94);
+    padding: 18px 24px;
     border-radius: 24px;
     background: var(--glass-fill);
     border: 1px solid var(--glass-border);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
     box-shadow: var(--glass-shadow);
     text-align: center;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.25s ease, transform 0.25s ease;
-    width: min(290px, 84vw);
+    transition: opacity 0.28s ease, transform 0.28s ease;
+    width: min(296px, 84vw);
   }
 
   .sip-banner.show {
@@ -297,8 +347,9 @@
   }
 
   .sip-banner-title {
-    font-family: "Jua", "Pretendard", sans-serif;
-    font-size: 26px;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
     margin: 0;
   }
 
@@ -309,14 +360,14 @@
     color: var(--ink-soft);
   }
 
-  /* Stretch view overlay */
+  /* Stretch overlay */
   .stretch-panel {
     display: none;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
-    width: min(360px, 100%);
+    width: min(350px, 100%);
     padding: 20px 18px;
     border-radius: 28px;
     background: var(--glass-fill);
@@ -328,20 +379,18 @@
     margin: auto 0;
   }
 
-  .stretch-panel.show {
-    display: flex;
-  }
+  .stretch-panel.show { display: flex; }
 
   .stretch-ring-wrap {
     position: relative;
-    width: 170px;
-    height: 170px;
+    width: 168px;
+    height: 168px;
     margin: 6px 0 14px;
   }
 
   .stretch-ring-wrap svg {
-    width: 170px;
-    height: 170px;
+    width: 168px;
+    height: 168px;
     transform: rotate(-90deg);
   }
 
@@ -369,28 +418,29 @@
   }
 
   .stretch-sec {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 40px;
+    font-family: ui-monospace, "SF Mono", "JetBrains Mono", monospace;
+    font-size: 38px;
     font-weight: 700;
     line-height: 1;
   }
 
   .stretch-dir {
     margin-top: 6px;
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 700;
     color: var(--ink-soft);
   }
 
   .stretch-title {
-    font-family: "Jua", "Pretendard", sans-serif;
-    font-size: 24px;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
     margin: 0;
   }
 
   .stretch-desc {
     margin: 6px 0 12px;
-    font-size: 14px;
+    font-size: 13.5px;
     line-height: 1.45;
     color: var(--ink-soft);
     font-weight: 500;
@@ -410,15 +460,13 @@
     cursor: pointer;
   }
 
-  .hold-btn:active {
-    transform: scale(0.97);
-  }
+  .hold-btn:active { transform: scale(0.97); }
 
   .bottom-dock {
     z-index: 3;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
     width: 100%;
     max-width: 440px;
     margin: 0 auto;
@@ -435,19 +483,15 @@
     border: 0;
     border-radius: 18px;
     min-height: 54px;
-    padding: 0 18px;
+    padding: 0 16px;
     font-family: inherit;
-    font-size: 16px;
+    font-size: 15.5px;
     font-weight: 700;
     background: var(--accent);
     color: var(--accent-ink);
-    box-shadow: 0 8px 22px rgba(9, 105, 184, 0.28);
+    box-shadow: 0 8px 20px rgba(9, 105, 184, 0.25);
     cursor: pointer;
     transition: transform 0.1s ease, background 0.15s ease;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
   }
 
   .primary-btn:active {
@@ -460,7 +504,7 @@
     border: 1px solid var(--glass-border);
     border-radius: 18px;
     min-height: 54px;
-    padding: 0 16px;
+    padding: 0 18px;
     font-family: inherit;
     font-size: 15px;
     font-weight: 700;
@@ -473,26 +517,22 @@
     white-space: nowrap;
   }
 
-  .secondary-btn:active {
-    transform: scale(0.97);
-  }
+  .secondary-btn:active { transform: scale(0.97); }
 
   .manual-hint {
     text-align: center;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 600;
     color: var(--ink-soft);
     background: var(--glass-fill);
     border: 1px solid var(--glass-border);
-    border-radius: 14px;
-    padding: 8px 12px;
+    border-radius: 12px;
+    padding: 7px 12px;
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
   }
 
-  .hidden {
-    display: none !important;
-  }
+  .hidden { display: none !important; }
 </style>
 </head>
 <body>
@@ -503,9 +543,12 @@
     <div class="title-wrap">
       <h1 class="app-title" id="headerTitle">물컵 마시기</h1>
     </div>
-    <div class="mode-switch" role="tablist" aria-label="모드 선택">
-      <button class="mode-btn active" id="tabCup" type="button" role="tab" aria-selected="true">물컵</button>
-      <button class="mode-btn" id="tabStretch" type="button" role="tab" aria-selected="false">스트레칭</button>
+    <div class="top-actions">
+      <button class="icon-btn" id="soundBtn" type="button" aria-label="소리 켜기/끄기" title="소리">🔊</button>
+      <div class="mode-switch" role="tablist" aria-label="모드 선택">
+        <button class="mode-btn active" id="tabCup" type="button" role="tab" aria-selected="true">물컵</button>
+        <button class="mode-btn" id="tabStretch" type="button" role="tab" aria-selected="false">스트레칭</button>
+      </div>
     </div>
   </header>
 
@@ -518,18 +561,20 @@
   </div>
 
   <main class="stage">
-    <!-- Cup View -->
     <div class="readout-card" id="cupReadout">
-      <div class="pct" id="waterPct">100%</div>
-      <div class="sub-note" id="cupCountText">오늘 마신 물 0잔 · 기울여서 마셔 보세요</div>
+      <div class="pct-row">
+        <span class="ml-num" id="waterMl">250</span>
+        <span class="ml-unit">ml</span>
+      </div>
+      <div class="sub-note" id="cupCountText">오늘 마신 물 0잔 · 천천히 기울여 보세요</div>
+      <div class="sip-state-pill" id="sipPill">꿀꺽 마시는 중…</div>
     </div>
 
     <div class="sip-banner" id="sipBanner">
       <p class="sip-banner-title" id="sipTitle">시원하게 한 잔!</p>
-      <p class="sip-banner-sub" id="sipSub">목도 축이고, 어깨도 한 번 펴 볼까요?</p>
+      <p class="sip-banner-sub" id="sipSub">목도 축이고, 위 스트레칭도 한 번 해 보세요</p>
     </div>
 
-    <!-- Stretch View -->
     <section class="stretch-panel" id="stretchPanel" aria-label="직장인 목 스트레칭">
       <p class="stretch-title" id="stretchTitle">목 왼쪽 기울이기</p>
       <p class="stretch-desc" id="stretchDesc">휴대폰을 고개와 같이 왼쪽으로 천천히 기울여 5초 유지해 보세요.</p>
@@ -541,7 +586,7 @@
         </svg>
         <div class="stretch-center">
           <div class="stretch-sec" id="stretchSec">5.0</div>
-          <div class="stretch-dir" id="stretchDir">왼쪽으로 15°+</div>
+          <div class="stretch-dir" id="stretchDir">왼쪽 15°+</div>
         </div>
       </div>
 
@@ -550,26 +595,26 @@
   </main>
 
   <footer class="bottom-dock">
-    <div class="manual-hint" id="manualHint">센서가 안 열려도 화면을 좌우로 끌어 기울일 수 있어요</div>
+    <div class="manual-hint" id="manualHint">소리 들으시려면 아이폰 무음 스위치를 꺼 주세요</div>
     <div class="btn-row">
       <button class="primary-btn" id="sensorBtn" type="button">센서 켜고 시작하기</button>
-      <button class="secondary-btn" id="refillBtn" type="button">다시 채우기</button>
+      <button class="secondary-btn" id="refillBtn" type="button">물 채우기</button>
     </div>
   </footer>
 </div>
 
 <script>
 (function () {
+  const CUP_ML = 250;
   const LS_COUNT_KEY = 'tilt_cup_count';
   const LS_DATE_KEY = 'tilt_cup_date';
   const LS_STRETCH_KEY = 'tilt_stretch_sets';
 
   function todayStr() {
     const d = new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return y + '-' + m + '-' + day;
+    return d.getFullYear() + '-' +
+      String(d.getMonth() + 1).padStart(2, '0') + '-' +
+      String(d.getDate()).padStart(2, '0');
   }
 
   function loadTodayCount(key) {
@@ -578,9 +623,7 @@
         return Math.max(0, parseInt(localStorage.getItem(key) || '0', 10) || 0);
       }
       return 0;
-    } catch (e) {
-      return 0;
-    }
+    } catch (e) { return 0; }
   }
 
   function saveTodayCount(key, val) {
@@ -591,105 +634,247 @@
   }
 
   // State
-  let mode = 'cup'; // 'cup' | 'stretch'
-  let waterLevel = 1.0; // 1 = full, 0 = empty
+  let mode = 'cup';
+  let waterLevel = 1.0; // 1 = 250ml, 0 = empty
+  let filling = false;
   let drunkThisCup = false;
   let cupCount = loadTodayCount(LS_COUNT_KEY);
   let stretchSets = loadTodayCount(LS_STRETCH_KEY);
+  let soundOn = true;
 
-  // Tilt state (degrees)
-  let gamma = 0; // left/right (-90..90)
-  let beta = 75; // upright phone ~75
+  // Sensor & calm tilt physics
+  let gamma = 0;
+  let beta = 75;
+  let smoothGamma = 0;
+  let smoothBeta = 75;
   let targetTiltRad = 0;
   let smoothTiltRad = 0;
   let tiltVel = 0;
   let wavePhase = 0;
-  let waveAmp = 5;
+  let waveAmp = 2.0; // calm baseline!
 
-  // Sensor diagnostics
   let sensorActive = false;
   let gotOrientation = false;
   let gotMotion = false;
-  let sensorSource = 'none'; // 'orientation' | 'motion' | 'drag' | 'none'
   let checkTimer = null;
 
-  // Touch drag fallback
   let dragging = false;
   let dragStartX = 0;
   let dragTiltDeg = 0;
 
-  // Particles (droplets spilling out + bubbles rising)
+  // Particles
   const drops = [];
   const bubbles = [];
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 14; i++) {
     bubbles.push({
       x: Math.random(),
       y: Math.random(),
-      r: 2 + Math.random() * 5,
-      sp: 0.04 + Math.random() * 0.09,
+      r: 1.6 + Math.random() * 3.2,
+      sp: 0.025 + Math.random() * 0.05,
       wob: Math.random() * Math.PI * 2
     });
   }
 
-  // Audio feedback (optional, guarded)
+  // ---------------------------------------------------
+  // Sound engine (Web Audio — no external audio files!)
+  // 1) Refill: realistic pouring stream (filtered noise rising in pitch as cup fills + soft bubbles)
+  // 2) Drink: calm rhythmic "꿀꺽…" swallow (~0.68s cadence, low formant thump + gentle water slide)
+  // 3) Empty: clear glass chime "띵~"
+  // ---------------------------------------------------
   let audioCtx = null;
-  function unlockAudio() {
+  let noiseBuf = null;
+  let pourNodes = null;
+  let lastGulpAt = 0;
+
+  function ensureAudio() {
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      if (!audioCtx) audioCtx = new AC();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (!AC) return null;
+      if (!audioCtx) {
+        audioCtx = new AC();
+        // Create 2s white/pink-ish noise buffer once
+        const sr = audioCtx.sampleRate;
+        noiseBuf = audioCtx.createBuffer(1, sr * 2, sr);
+        const data = noiseBuf.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < data.length; i++) {
+          const w = Math.random() * 2 - 1;
+          b0 = 0.997 * b0 + w * 0.029;
+          b1 = 0.985 * b1 + w * 0.032;
+          b2 = 0.950 * b2 + w * 0.048;
+          data[i] = (b0 + b1 + b2 + w * 0.08) * 1.6;
+        }
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function startPourSound() {
+    if (!soundOn) return;
+    const ac = ensureAudio();
+    if (!ac || !noiseBuf) return;
+    stopPourSound();
+    try {
+      const src = ac.createBufferSource();
+      src.buffer = noiseBuf;
+      src.loop = true;
+
+      // Bandpass sweeps upward as water rises in the glass!
+      const bp = ac.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.value = 3.2;
+      bp.frequency.setValueAtTime(340 + waterLevel * 580, ac.currentTime);
+
+      // Secondary gentle cavity resonance
+      const bp2 = ac.createBiquadFilter();
+      bp2.type = 'bandpass';
+      bp2.Q.value = 7.0;
+      bp2.frequency.setValueAtTime(520 + waterLevel * 900, ac.currentTime);
+
+      const gMain = ac.createGain();
+      gMain.gain.setValueAtTime(0.0001, ac.currentTime);
+      gMain.gain.linearRampToValueAtTime(0.16, ac.currentTime + 0.09);
+
+      const gRes = ac.createGain();
+      gRes.gain.setValueAtTime(0.0001, ac.currentTime);
+      gRes.gain.linearRampToValueAtTime(0.08, ac.currentTime + 0.09);
+
+      src.connect(bp); bp.connect(gMain); gMain.connect(ac.destination);
+      src.connect(bp2); bp2.connect(gRes); gRes.connect(ac.destination);
+      src.start();
+      pourNodes = { src, bp, bp2, gMain, gRes };
     } catch (e) {}
   }
 
-  let lastGlug = 0;
-  function playGlug() {
-    if (!audioCtx) return;
+  function updatePourSound(level) {
+    if (!pourNodes || !audioCtx) return;
     const now = audioCtx.currentTime;
-    if (now - lastGlug < 0.22) return;
-    lastGlug = now;
+    // Pitch rises naturally as empty space in glass shrinks!
+    pourNodes.bp.frequency.setTargetAtTime(340 + level * 700, now, 0.06);
+    pourNodes.bp2.frequency.setTargetAtTime(560 + level * 1120, now, 0.06);
+    // Occasional tiny plink/bubble pop while pouring
+    if (Math.random() < 0.22) {
+      try {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        const f = 420 + level * 520 + Math.random() * 140;
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now);
+        osc.frequency.exponentialRampToValueAtTime(f * 1.38, now + 0.05);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.032, now + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.07);
+      } catch (e) {}
+    }
+  }
+
+  function stopPourSound() {
+    if (!pourNodes || !audioCtx) { pourNodes = null; return; }
     try {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      const base = 240 + Math.random() * 90 + (1 - waterLevel) * 140;
-      osc.frequency.setValueAtTime(base, now);
-      osc.frequency.exponentialRampToValueAtTime(base * 1.45, now + 0.09);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.07, now + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.14);
+      const now = audioCtx.currentTime;
+      const nodes = pourNodes;
+      pourNodes = null;
+      nodes.gMain.gain.setTargetAtTime(0.0001, now, 0.05);
+      nodes.gRes.gain.setTargetAtTime(0.0001, now, 0.05);
+      setTimeout(() => { try { nodes.src.stop(); } catch (e) {} }, 180);
+    } catch (e) { pourNodes = null; }
+  }
+
+  // Soft realistic "꿀꺽" swallow sound
+  function playGulp() {
+    if (!soundOn) return;
+    const ac = ensureAudio();
+    if (!ac) return;
+    const now = ac.currentTime;
+    if (now - lastGulpAt < 0.68) return; // realistic slow drinking cadence!
+    lastGulpAt = now;
+
+    try {
+      // Part 1: warm low-mid throat resonance ("꿀-")
+      const osc1 = ac.createOscillator();
+      const g1 = ac.createGain();
+      const pitchShift = (1 - waterLevel) * 28;
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(165 + pitchShift, now);
+      osc1.frequency.exponentialRampToValueAtTime(310 + pitchShift, now + 0.07);
+      osc1.frequency.exponentialRampToValueAtTime(118 + pitchShift, now + 0.19);
+      g1.gain.setValueAtTime(0.0001, now);
+      g1.gain.linearRampToValueAtTime(0.11, now + 0.035);
+      g1.gain.exponentialRampToValueAtTime(0.0001, now + 0.21);
+      osc1.connect(g1); g1.connect(ac.destination);
+      osc1.start(now); osc1.stop(now + 0.22);
+
+      // Part 2: softer follow-through hollow pop ("-꺽")
+      const osc2 = ac.createOscillator();
+      const g2 = ac.createGain();
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(290 + pitchShift, now + 0.11);
+      osc2.frequency.exponentialRampToValueAtTime(420 + pitchShift, now + 0.17);
+      osc2.frequency.exponentialRampToValueAtTime(190 + pitchShift, now + 0.25);
+      const lp = ac.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 680;
+      g2.gain.setValueAtTime(0.0001, now + 0.10);
+      g2.gain.linearRampToValueAtTime(0.065, now + 0.13);
+      g2.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
+      osc2.connect(lp); lp.connect(g2); g2.connect(ac.destination);
+      osc2.start(now + 0.10); osc2.stop(now + 0.27);
+
+      // Part 3: subtle liquid slosh breath
+      if (noiseBuf) {
+        const nSrc = ac.createBufferSource();
+        nSrc.buffer = noiseBuf;
+        const bp = ac.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(420, now);
+        bp.frequency.exponentialRampToValueAtTime(720, now + 0.18);
+        bp.Q.value = 2.6;
+        const gn = ac.createGain();
+        gn.gain.setValueAtTime(0.0001, now);
+        gn.gain.linearRampToValueAtTime(0.055, now + 0.04);
+        gn.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+        nSrc.connect(bp); bp.connect(gn); gn.connect(ac.destination);
+        nSrc.start(now, Math.random() * 1.2, 0.24);
+      }
+
+      try { navigator.vibrate && navigator.vibrate(14); } catch (e) {}
     } catch (e) {}
   }
 
-  function playChime() {
-    if (!audioCtx) return;
-    try {
-      const notes = [523.25, 659.25, 783.99];
-      notes.forEach((freq, idx) => {
-        const now = audioCtx.currentTime + idx * 0.1;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.09, now + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.45);
-      });
-    } catch (e) {}
+  // Clear glass chime ("띵~") when cup finishes or stretch step completes
+  function playGlassChime(triple) {
+    if (!soundOn) return;
+    const ac = ensureAudio();
+    if (!ac) return;
+    const freqs = triple ? [783.99, 1046.5, 1318.5] : [987.77, 1318.5];
+    freqs.forEach((f, idx) => {
+      try {
+        const t = ac.currentTime + idx * 0.09;
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.08, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+        osc.connect(g); g.connect(ac.destination);
+        osc.start(t); osc.stop(t + 0.58);
+      } catch (e) {}
+    });
   }
 
   // DOM refs
   const canvas = document.getElementById('waterCanvas');
   const ctx = canvas.getContext('2d');
   const headerTitle = document.getElementById('headerTitle');
+  const soundBtn = document.getElementById('soundBtn');
   const tabCup = document.getElementById('tabCup');
   const tabStretch = document.getElementById('tabStretch');
   const sensorStrip = document.getElementById('sensorStrip');
@@ -698,8 +883,9 @@
   const sensorBtn = document.getElementById('sensorBtn');
   const refillBtn = document.getElementById('refillBtn');
   const cupReadout = document.getElementById('cupReadout');
-  const waterPct = document.getElementById('waterPct');
+  const waterMl = document.getElementById('waterMl');
   const cupCountText = document.getElementById('cupCountText');
+  const sipPill = document.getElementById('sipPill');
   const sipBanner = document.getElementById('sipBanner');
   const sipTitle = document.getElementById('sipTitle');
   const sipSub = document.getElementById('sipSub');
@@ -714,12 +900,14 @@
   const stretchHoldBtn = document.getElementById('stretchHoldBtn');
 
   function updateCupText() {
-    const p = Math.round(waterLevel * 100);
-    waterPct.textContent = p + '%';
-    if (waterLevel <= 0.01) {
+    const ml = Math.round(waterLevel * CUP_ML);
+    waterMl.textContent = String(ml);
+    if (filling) {
+      cupCountText.textContent = '시원한 물 따르는 중…';
+    } else if (waterLevel <= 0.005) {
       cupCountText.textContent = '오늘 마신 물 ' + cupCount + '잔 · 다 마셨어요!';
     } else {
-      cupCountText.textContent = '오늘 마신 물 ' + cupCount + '잔 · 기울여서 마셔 보세요';
+      cupCountText.textContent = '오늘 마신 물 ' + cupCount + '잔 · 천천히 기울여 보세요';
     }
   }
 
@@ -732,13 +920,11 @@
     if (ev.gamma === null && ev.beta === null) return;
     gotOrientation = true;
     sensorActive = true;
-    sensorSource = 'orientation';
     if (typeof ev.gamma === 'number') gamma = ev.gamma;
     if (typeof ev.beta === 'number') beta = ev.beta;
     if (checkTimer) { clearTimeout(checkTimer); checkTimer = null; }
     setSensorStatus('ok', '기울기 센서 작동 중!');
     sensorBtn.textContent = '센서 켜짐';
-    manualHint.textContent = '실제 휴대폰을 좌우로 기울여 보세요';
   }
 
   function onMotion(ev) {
@@ -746,46 +932,34 @@
     if (!ag || (ag.x === null && ag.y === null && ag.z === null)) return;
     gotMotion = true;
     if (!gotOrientation) {
-      // Fallback derive tilt angle from gravity vector
       sensorActive = true;
-      sensorSource = 'motion';
-      const ax = ag.x || 0;
-      const ay = ag.y || 0;
-      const az = ag.z || 0;
-      // Portrait gamma ~ atan2(-ax, sqrt(ay^2 + az^2))
+      const ax = ag.x || 0, ay = ag.y || 0, az = ag.z || 0;
       gamma = Math.atan2(-ax, Math.sqrt(ay * ay + az * az)) * (180 / Math.PI);
       beta = Math.atan2(ay, Math.abs(az) + 0.001) * (180 / Math.PI);
       if (checkTimer) { clearTimeout(checkTimer); checkTimer = null; }
-      setSensorStatus('ok', '가속도 센서로 작동 중!');
+      setSensorStatus('ok', '가속도 센서 작동 중!');
       sensorBtn.textContent = '센서 켜짐';
-      manualHint.textContent = '실제 휴대폰을 좌우로 기울여 보세요';
     }
   }
 
   async function enableSensors() {
-    unlockAudio();
+    ensureAudio();
     setSensorStatus('warn', '센서 권한 확인 중...');
     let oriState = 'unknown';
     let motState = 'unknown';
-
     const hasDO = typeof window.DeviceOrientationEvent !== 'undefined';
     const hasDM = typeof window.DeviceMotionEvent !== 'undefined';
-
     if (!hasDO && !hasDM) {
       setSensorStatus('err', '이 화면엔 기울기 센서가 없어요');
-      manualHint.textContent = '대신 화면을 좌우로 끌어 기울일 수 있어요';
       return;
     }
-
     try {
       if (hasDO && typeof DeviceOrientationEvent.requestPermission === 'function') {
         oriState = await DeviceOrientationEvent.requestPermission();
       } else if (hasDO) {
         oriState = 'granted';
       }
-    } catch (e) {
-      oriState = 'error';
-    }
+    } catch (e) { oriState = 'error'; }
 
     try {
       if (hasDM && typeof DeviceMotionEvent.requestPermission === 'function') {
@@ -793,38 +967,35 @@
       } else if (hasDM) {
         motState = 'granted';
       }
-    } catch (e) {
-      motState = 'error';
-    }
+    } catch (e) { motState = 'error'; }
 
-    if (oriState === 'granted') {
-      window.addEventListener('deviceorientation', onOrientation, true);
-    }
-    if (motState === 'granted') {
-      window.addEventListener('devicemotion', onMotion, true);
-    }
+    if (oriState === 'granted') window.addEventListener('deviceorientation', onOrientation, true);
+    if (motState === 'granted') window.addEventListener('devicemotion', onMotion, true);
 
     if (oriState !== 'granted' && motState !== 'granted') {
       setSensorStatus('err', '센서 권한 거부됨 (' + oriState + ')');
-      manualHint.textContent = '화면을 좌우로 끌어 직접 기울여 보세요';
       return;
     }
-
     if (checkTimer) clearTimeout(checkTimer);
     checkTimer = setTimeout(() => {
       if (!gotOrientation && !gotMotion) {
-        setSensorStatus('warn', '허용됐지만 값이 안 들어와요 (앱 제한 가능)');
-        manualHint.textContent = '화면을 좌우로 끌어 직접 기울여 보세요';
+        setSensorStatus('warn', '허용됐지만 값이 안 들어와요');
       }
     }, 1500);
   }
 
-  function refillCup() {
-    unlockAudio();
-    waterLevel = 1.0;
+  // Gradual realistic refill (~2.4s from empty -> full) with rising pouring sound!
+  function startRefill() {
+    ensureAudio();
+    if (waterLevel >= 0.995) {
+      waterLevel = 0.0; // Empty visually so the user enjoys watching & hearing it refill!
+    }
     drunkThisCup = false;
+    filling = true;
     sipBanner.classList.remove('show');
-    waveAmp = 14;
+    sipPill.classList.remove('show');
+    waveAmp = 5.0;
+    startPourSound();
     updateCupText();
   }
 
@@ -835,7 +1006,7 @@
     { dir: 0, title: '1세트 완료!', desc: '어깨 힘을 툭 풀고 깊게 한 번 숨 쉬세요.', label: '완료' }
   ];
   let stretchStep = 0;
-  let stretchProgress = 0; // seconds 0..5
+  let stretchProgress = 0;
   let manualHolding = false;
   const RING_CIRC = 477.52;
 
@@ -852,8 +1023,7 @@
       stretchHoldBtn.textContent = '한 세트 더 하기';
     } else {
       stretchSec.textContent = Math.max(0, 5 - stretchProgress).toFixed(1);
-      const frac = Math.min(1, stretchProgress / 5);
-      stretchRing.style.strokeDashoffset = String(RING_CIRC * (1 - frac));
+      stretchRing.style.strokeDashoffset = String(RING_CIRC * (1 - Math.min(1, stretchProgress / 5)));
       stretchHoldBtn.textContent = '센서가 안 되면 여기 꾹 누르기';
     }
   }
@@ -861,6 +1031,7 @@
   function switchMode(next) {
     mode = next;
     const isCup = mode === 'cup';
+    if (!isCup && filling) { filling = false; stopPourSound(); }
     tabCup.classList.toggle('active', isCup);
     tabCup.setAttribute('aria-selected', String(isCup));
     tabStretch.classList.toggle('active', !isCup);
@@ -869,26 +1040,33 @@
     cupReadout.classList.toggle('hidden', !isCup);
     if (!isCup) sipBanner.classList.remove('show');
     stretchPanel.classList.toggle('show', !isCup);
-    refillBtn.textContent = isCup ? '다시 채우기' : '처음부터';
+    refillBtn.textContent = isCup ? '물 채우기' : '처음부터';
     updateStretchUI();
   }
 
-  tabCup.addEventListener('click', () => switchMode('cup'));
-  tabStretch.addEventListener('click', () => switchMode('stretch'));
+  soundBtn.addEventListener('click', () => {
+    soundOn = !soundOn;
+    soundBtn.textContent = soundOn ? '🔊' : '🔇';
+    soundBtn.classList.toggle('muted', !soundOn);
+    if (!soundOn) stopPourSound();
+    else ensureAudio();
+  });
+
+  tabCup.addEventListener('click', () => { ensureAudio(); switchMode('cup'); });
+  tabStretch.addEventListener('click', () => { ensureAudio(); switchMode('stretch'); });
   sensorBtn.addEventListener('click', enableSensors);
   refillBtn.addEventListener('click', () => {
-    if (mode === 'cup') {
-      refillCup();
-    } else {
+    if (mode === 'cup') startRefill();
+    else {
+      ensureAudio();
       stretchStep = 0;
       stretchProgress = 0;
       updateStretchUI();
     }
   });
 
-  // Stretch manual hold button
   stretchHoldBtn.addEventListener('pointerdown', (e) => {
-    unlockAudio();
+    ensureAudio();
     if (STRETCH_STEPS[stretchStep].dir === 0) {
       stretchStep = 0;
       stretchProgress = 0;
@@ -902,26 +1080,18 @@
   stretchHoldBtn.addEventListener('pointercancel', () => { manualHolding = false; });
   stretchHoldBtn.addEventListener('pointerleave', () => { manualHolding = false; });
 
-  // Touch drag fallback on canvas
+  // Touch drag fallback
   canvas.addEventListener('pointerdown', (e) => {
-    unlockAudio();
+    ensureAudio();
     dragging = true;
     dragStartX = e.clientX;
-    sensorSource = sensorActive ? sensorSource : 'drag';
   });
   window.addEventListener('pointermove', (e) => {
     if (!dragging) return;
-    const dx = e.clientX - dragStartX;
-    dragTiltDeg = Math.max(-75, Math.min(75, dx * 0.45));
+    dragTiltDeg = Math.max(-68, Math.min(68, (e.clientX - dragStartX) * 0.36));
   });
-  window.addEventListener('pointerup', () => {
-    dragging = false;
-    dragTiltDeg = 0;
-  });
-  window.addEventListener('pointercancel', () => {
-    dragging = false;
-    dragTiltDeg = 0;
-  });
+  window.addEventListener('pointerup', () => { dragging = false; dragTiltDeg = 0; });
+  window.addEventListener('pointercancel', () => { dragging = false; dragTiltDeg = 0; });
 
   // Resize canvas
   let W = 0, H = 0, DPR = 1;
@@ -939,11 +1109,11 @@
   function spawnDrops(x, y, dirSign, count) {
     for (let i = 0; i < count; i++) {
       drops.push({
-        x: x + (Math.random() - 0.5) * 18,
-        y: y + (Math.random() - 0.5) * 10,
-        vx: dirSign * (1.8 + Math.random() * 4.5),
-        vy: -2.0 + Math.random() * 2.5,
-        r: 3 + Math.random() * 6,
+        x: x + (Math.random() - 0.5) * 14,
+        y: y + (Math.random() - 0.5) * 8,
+        vx: dirSign * (1.2 + Math.random() * 2.8),
+        vy: -1.2 + Math.random() * 1.8,
+        r: 2.5 + Math.random() * 4.2,
         life: 1.0
       });
     }
@@ -954,56 +1124,78 @@
     const dt = Math.min(0.05, (ts - lastTs) / 1000);
     lastTs = ts;
 
-    // Effective tilt angle (drag overrides when dragging)
-    const activeDeg = dragging ? dragTiltDeg : (sensorActive ? gamma : 0);
-    const clampedDeg = Math.max(-75, Math.min(75, activeDeg));
-    targetTiltRad = -clampedDeg * (Math.PI / 180);
+    // Smooth raw sensor jitter first! (Key to calm realistic glass water!)
+    smoothGamma += (gamma - smoothGamma) * Math.min(1, dt * 6.5);
+    smoothBeta += (beta - smoothBeta) * Math.min(1, dt * 6.5);
 
-    // Spring physics for sloshing feel
-    const force = (targetTiltRad - smoothTiltRad) * 18;
-    tiltVel += force * dt;
-    tiltVel *= Math.pow(0.08, dt);
+    const activeDeg = dragging ? dragTiltDeg : (sensorActive ? smoothGamma : 0);
+    const clampedDeg = Math.max(-68, Math.min(68, activeDeg));
+    targetTiltRad = -clampedDeg * (Math.PI / 180) * 0.85; // gentler visual angle
+
+    // Calm damped spring physics (no hyper-sloshing!)
+    const accel = (targetTiltRad - smoothTiltRad) * 9.5;
+    tiltVel += accel * dt;
+    tiltVel *= Math.pow(0.025, dt); // heavy damping like a real glass
     smoothTiltRad += tiltVel * dt;
 
-    waveAmp = Math.max(4, waveAmp * Math.pow(0.28, dt) + Math.abs(tiltVel) * 6);
-    wavePhase += dt * (2.6 + Math.abs(tiltVel) * 2.2);
+    waveAmp = Math.max(1.8, waveAmp * Math.pow(0.22, dt) + Math.min(4.2, Math.abs(tiltVel) * 1.9));
+    wavePhase += dt * (1.55 + Math.min(1.0, Math.abs(tiltVel) * 0.9));
 
-    // Sensor readout text
-    const showG = dragging ? Math.round(dragTiltDeg) : (sensorActive ? Math.round(gamma) : '--');
-    const showB = sensorActive ? Math.round(beta) : '--';
+    const showG = dragging ? Math.round(dragTiltDeg) : (sensorActive ? Math.round(smoothGamma) : '--');
+    const showB = sensorActive ? Math.round(smoothBeta) : '--';
     sensorNums.textContent = 'γ ' + showG + '° · β ' + showB + '°';
 
-    // Drinking logic: cup mode drains when tilted sideways (|gamma| > 20) OR tipped forward/toward face (beta > 110 or beta < 12)
+    // Handle gradual refill animation
+    if (filling) {
+      waterLevel = Math.min(1.0, waterLevel + dt * 0.42); // ~2.4s to fill completely
+      waveAmp = Math.min(5.2, waveAmp + 0.15);
+      updatePourSound(waterLevel);
+      updateCupText();
+      if (waterLevel >= 1.0) {
+        filling = false;
+        stopPourSound();
+        updateCupText();
+      }
+    }
+
+    // Drinking logic (realistic slow sip: ~9-10s for a full 250ml cup!)
     const absDeg = Math.abs(clampedDeg);
-    const tipTowardFace = sensorActive && !dragging && (beta > 110 || beta < 12);
-    const faceTiltPower = tipTowardFace ? (beta > 110 ? (beta - 106) : (16 - beta)) : 0;
-    const drinkPower = Math.max(absDeg > 20 ? (absDeg - 18) : 0, Math.min(55, faceTiltPower * 1.4));
-    if (mode === 'cup' && waterLevel > 0 && drinkPower > 0) {
-      const rate = (drinkPower / 55) * 0.42; // ~2.5s full tilt
+    const tipTowardFace = sensorActive && !dragging && (smoothBeta > 110 || smoothBeta < 12);
+    const facePower = tipTowardFace ? (smoothBeta > 110 ? (smoothBeta - 106) : (16 - smoothBeta)) : 0;
+    const drinkPower = Math.max(absDeg > 22 ? (absDeg - 20) : 0, Math.min(50, facePower * 1.2));
+
+    let drinkingNow = false;
+    if (mode === 'cup' && !filling && waterLevel > 0 && drinkPower > 0) {
+      drinkingNow = true;
+      // Full tilt (~50 power) = 0.115/sec => ~8.7s; gentle tilt (~25 power) => ~17s!
+      const rate = (drinkPower / 50) * 0.115;
       const prev = waterLevel;
       waterLevel = Math.max(0, waterLevel - rate * dt);
       if (waterLevel < prev) {
-        waveAmp = Math.min(22, waveAmp + 0.8);
-        playGlug();
+        waveAmp = Math.min(6.2, waveAmp + 0.12);
+        playGulp();
         const dirSign = clampedDeg !== 0 ? (clampedDeg > 0 ? 1 : -1) : 1;
-        const rimX = tipTowardFace && absDeg < 18 ? W * (0.3 + Math.random() * 0.4) : (dirSign > 0 ? W - 18 : 18);
-        const rimY = tipTowardFace && absDeg < 18 ? 18 : H * 0.24;
-        if (Math.random() < 0.72) spawnDrops(rimX, rimY, tipTowardFace && absDeg < 18 ? (Math.random() - 0.5) * 0.6 : dirSign, 2);
+        const rimX = tipTowardFace && absDeg < 18 ? W * (0.38 + Math.random() * 0.24) : (dirSign > 0 ? W - 16 : 16);
+        const rimY = tipTowardFace && absDeg < 18 ? 22 : H * 0.28;
+        if (Math.random() < 0.22) spawnDrops(rimX, rimY, tipTowardFace && absDeg < 18 ? (Math.random() - 0.5) * 0.5 : dirSign, 1);
         updateCupText();
-        if (waterLevel <= 0.005 && !drunkThisCup) {
+
+        if (waterLevel <= 0.004 && !drunkThisCup) {
           waterLevel = 0;
           drunkThisCup = true;
+          drinkingNow = false;
           cupCount += 1;
           saveTodayCount(LS_COUNT_KEY, cupCount);
           updateCupText();
-          playChime();
-          try { navigator.vibrate && navigator.vibrate([25, 40, 25]); } catch (e) {}
+          playGlassChime(true);
+          try { navigator.vibrate && navigator.vibrate([25, 45, 25]); } catch (e) {}
           sipTitle.textContent = '시원하게 ' + cupCount + '잔 완료!';
-          sipSub.textContent = '목도 축이고, 위 스트레칭 탭도 눌러 보세요';
+          sipSub.textContent = '목도 축이고, 위 스트레칭도 한 번 해 보세요';
           sipBanner.classList.add('show');
         }
       }
     }
+    sipPill.classList.toggle('show', drinkingNow);
 
     // Stretch logic
     if (mode === 'stretch') {
@@ -1014,8 +1206,8 @@
           stretchProgress = Math.min(5, stretchProgress + dt);
           updateStretchUI();
           if (stretchProgress >= 5) {
-            playChime();
-            try { navigator.vibrate && navigator.vibrate(40); } catch (e) {}
+            playGlassChime(false);
+            try { navigator.vibrate && navigator.vibrate(35); } catch (e) {}
             stretchStep += 1;
             stretchProgress = 0;
             if (STRETCH_STEPS[stretchStep].dir === 0) {
@@ -1028,43 +1220,79 @@
       }
     }
 
-    // Clear & draw water
+    // Draw background glass reflections
     ctx.clearRect(0, 0, W, H);
+    const cs = getComputedStyle(document.documentElement);
+    const cTop = cs.getPropertyValue('--water-top').trim();
+    const cMid = cs.getPropertyValue('--water-mid').trim();
+    const cDeep = cs.getPropertyValue('--water-deep').trim();
+    const cRim = cs.getPropertyValue('--water-rim').trim();
+    const cTick = cs.getPropertyValue('--tick-ink').trim();
 
-    // Subtle glass vertical reflections
     const glassGrad = ctx.createLinearGradient(0, 0, W, 0);
     glassGrad.addColorStop(0, 'rgba(255,255,255,0.28)');
-    glassGrad.addColorStop(0.08, 'rgba(255,255,255,0.03)');
-    glassGrad.addColorStop(0.92, 'rgba(255,255,255,0.02)');
+    glassGrad.addColorStop(0.06, 'rgba(255,255,255,0.03)');
+    glassGrad.addColorStop(0.94, 'rgba(255,255,255,0.02)');
     glassGrad.addColorStop(1, 'rgba(255,255,255,0.22)');
     ctx.fillStyle = glassGrad;
     ctx.fillRect(0, 0, W, H);
 
-    // Water height baseline (bottom 86% of screen when full)
-    const waterTopRatio = mode === 'cup' ? (1 - waterLevel * 0.78) : 0.72;
-    const baseY = H * (0.14 + waterTopRatio * 0.86);
+    // Subtle glass ml measurement ticks on the left edge (50..250ml)
+    if (mode === 'cup') {
+      ctx.save();
+      ctx.strokeStyle = cTick;
+      ctx.fillStyle = cTick;
+      ctx.font = '600 11px ui-monospace, "SF Mono", monospace';
+      ctx.lineWidth = 1.5;
+      [50, 100, 150, 200, 250].forEach((ml) => {
+        const ratio = 1 - (ml / CUP_ML) * 0.72;
+        const ty = H * (0.18 + ratio * 0.82);
+        const long = ml % 100 === 0 || ml === 250;
+        ctx.beginPath();
+        ctx.moveTo(14, ty);
+        ctx.lineTo(long ? 30 : 22, ty);
+        ctx.stroke();
+        if (long) ctx.fillText(ml + '', 35, ty + 4);
+      });
+      ctx.restore();
+    }
+
+    // Water stream visual while refilling!
+    if (filling && mode === 'cup') {
+      ctx.save();
+      const sx = W / 2 + Math.sin(wavePhase * 3.5) * 2;
+      const waterTopY = H * (0.18 + (1 - waterLevel * 0.72) * 0.82);
+      const sg = ctx.createLinearGradient(sx - 10, 0, sx + 10, 0);
+      sg.addColorStop(0, 'rgba(255,255,255,0.22)');
+      sg.addColorStop(0.5, 'rgba(77,199,255,0.72)');
+      sg.addColorStop(1, 'rgba(255,255,255,0.20)');
+      ctx.fillStyle = sg;
+      ctx.fillRect(sx - 7, 0, 14, Math.max(0, waterTopY + 12));
+      ctx.restore();
+    }
+
+    // Calm water surface rendering
+    const waterTopRatio = mode === 'cup' ? (1 - waterLevel * 0.72) : 0.74;
+    const baseY = H * (0.18 + waterTopRatio * 0.82);
 
     if (waterLevel > 0.002 || mode === 'stretch') {
-      const cs = getComputedStyle(document.documentElement);
-      const cTop = cs.getPropertyValue('--water-top').trim();
-      const cMid = cs.getPropertyValue('--water-mid').trim();
-      const cDeep = cs.getPropertyValue('--water-deep').trim();
-
-      const drawWave = (offsetY, ampScale, speedScale, colorStart, colorEnd, alpha) => {
+      const drawWave = (offsetY, ampScale, speedScale, alpha, withRim) => {
         ctx.save();
         ctx.globalAlpha = alpha;
         ctx.beginPath();
-        const span = Math.max(W, H) * 1.6;
+        const span = Math.max(W, H) * 1.55;
         const cx = W / 2;
-        const steps = 40;
+        const steps = 44;
+        const pts = [];
         for (let i = 0; i <= steps; i++) {
           const t = (i / steps) - 0.5;
           const xLocal = t * span;
           const yTilt = Math.tan(smoothTiltRad) * xLocal;
-          const yWave = Math.sin(wavePhase * speedScale + t * 11) * (waveAmp * ampScale)
-                      + Math.cos(wavePhase * 0.7 * speedScale + t * 7) * (waveAmp * 0.45 * ampScale);
+          const yWave = Math.sin(wavePhase * speedScale + t * 6.5) * (waveAmp * ampScale)
+                      + Math.cos(wavePhase * 0.65 * speedScale + t * 3.8) * (waveAmp * 0.35 * ampScale);
           const x = cx + xLocal;
           const y = baseY + offsetY + yTilt + yWave;
+          pts.push([x, y]);
           if (i === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         }
@@ -1072,32 +1300,40 @@
         ctx.lineTo(-span, H + 400);
         ctx.closePath();
 
-        const wg = ctx.createLinearGradient(0, baseY - 120, 0, H);
-        wg.addColorStop(0, colorStart);
-        wg.addColorStop(0.45, colorEnd);
+        const wg = ctx.createLinearGradient(0, baseY - 90, 0, H);
+        wg.addColorStop(0, cTop);
+        wg.addColorStop(0.42, cMid);
         wg.addColorStop(1, cDeep);
         ctx.fillStyle = wg;
         ctx.fill();
+
+        // Crisp water meniscus highlight along surface
+        if (withRim) {
+          ctx.beginPath();
+          pts.forEach(([px, py], i) => {
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.strokeStyle = cRim;
+          ctx.lineWidth = 2.6;
+          ctx.stroke();
+        }
         ctx.restore();
       };
 
-      // Back crest wave + main body
-      drawWave(-10, 0.85, 0.82, cTop, cMid, 0.42);
-      drawWave(0, 1.0, 1.0, cTop, cMid, 0.90);
+      drawWave(-6, 0.72, 0.78, 0.34, false);
+      drawWave(0, 1.0, 1.0, 0.90, true);
 
-      // Rising bubbles inside water
+      // Calm gentle rising bubbles
       ctx.save();
-      ctx.fillStyle = 'rgba(255,255,255,0.34)';
+      ctx.fillStyle = 'rgba(255,255,255,0.28)';
       bubbles.forEach((b) => {
-        b.y -= b.sp * dt;
-        b.wob += dt * 2.1;
-        if (b.y < 0) {
-          b.y = 1;
-          b.x = Math.random();
-        }
-        const bx = b.x * W + Math.sin(b.wob) * 10;
+        b.y -= b.sp * dt * (filling ? 3.2 : 1.0);
+        b.wob += dt * 1.4;
+        if (b.y < 0) { b.y = 1; b.x = Math.random(); }
+        const bx = b.x * W + Math.sin(b.wob) * 6;
         const surfY = baseY + Math.tan(smoothTiltRad) * (bx - W / 2);
-        const by = surfY + 20 + b.y * Math.max(40, H - surfY);
+        const by = surfY + 18 + b.y * Math.max(40, H - surfY);
         if (by > surfY + 8 && by < H) {
           ctx.beginPath();
           ctx.arc(bx, by, b.r, 0, Math.PI * 2);
@@ -1107,20 +1343,17 @@
       ctx.restore();
     }
 
-    // Spilling droplets
+    // Gentle spilling droplets
     for (let i = drops.length - 1; i >= 0; i--) {
       const d = drops[i];
-      d.vy += 12 * dt;
-      d.x += d.vx * 60 * dt;
-      d.y += d.vy * 60 * dt;
-      d.life -= dt * 1.4;
-      if (d.life <= 0 || d.y > H + 20) {
-        drops.splice(i, 1);
-        continue;
-      }
+      d.vy += 9.5 * dt;
+      d.x += d.vx * 55 * dt;
+      d.y += d.vy * 55 * dt;
+      d.life -= dt * 1.3;
+      if (d.life <= 0 || d.y > H + 20) { drops.splice(i, 1); continue; }
       ctx.save();
-      ctx.globalAlpha = Math.max(0, d.life);
-      ctx.fillStyle = '#46C2FF';
+      ctx.globalAlpha = Math.max(0, d.life * 0.85);
+      ctx.fillStyle = cTop;
       ctx.beginPath();
       ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
       ctx.fill();
