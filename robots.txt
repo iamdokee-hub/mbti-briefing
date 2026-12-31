@@ -2,4 +2,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://iamdokee-hub.github.io/mbti-briefing/sitemap.xml
+Sitemap: https://iamdokee-hub.github.io/gaeru-lab/sitemap.xml

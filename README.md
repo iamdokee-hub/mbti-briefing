@@ -1,12 +1,12 @@
 # MBTI 이슈 브리핑 — 정적 웹 (2026-12-26 샘플 · 안 A + 디자인 3+α 개선 안 B)
 
 하루 6건의 이슈를 MBTI 유형 한 줄과 함께 보여 주는 정적 웹입니다. 공개 저장소
-`iamdokee-hub/mbti-briefing`에 올라가 **GitHub Pages**로 배포됩니다.
+`iamdokee-hub/gaeru-lab`에 올라가 **GitHub Pages**로 배포됩니다.
 
-- 라이브: https://iamdokee-hub.github.io/mbti-briefing/
-- 날짜 아카이브: https://iamdokee-hub.github.io/mbti-briefing/2026-12-26/
-- 고정 주소 하루 합본 오디오: https://iamdokee-hub.github.io/mbti-briefing/audio/today.mp3
-- 개인정보처리방침: https://iamdokee-hub.github.io/mbti-briefing/privacy.html
+- 라이브: https://iamdokee-hub.github.io/gaeru-lab/
+- 날짜 아카이브: https://iamdokee-hub.github.io/gaeru-lab/2026-12-26/
+- 고정 주소 하루 합본 오디오: https://iamdokee-hub.github.io/gaeru-lab/audio/today.mp3
+- 개인정보처리방침: https://iamdokee-hub.github.io/gaeru-lab/privacy.html
 
 ## 구성 (안 A + 디자인 3+α · 안 B)
 
@@ -22,7 +22,7 @@
 ## 이 저장소에 있는 것
 
 ```
-mbti-briefing/
+gaeru-lab/
 ├─ index.html                     루트(/) — 최신 에디션 (generate.py가 생성)
 ├─ 2026-12-26/index.html          날짜 아카이브 (/YYYY-MM-DD/) (generate.py가 생성)
 ├─ sitemap.xml                    루트 + 날짜 페이지 + privacy.html (generate.py가 생성)
@@ -76,10 +76,10 @@ python3 live-check-v4/verify_v4.py local                        # v4(12문항 ·
 
 ## 사이트 주소 (`siteBase`)
 
-- `data/YYYY-MM-DD.json`의 `"siteBase"`는 `https://iamdokee-hub.github.io/mbti-briefing` 입니다.
+- `data/YYYY-MM-DD.json`의 `"siteBase"`는 `https://iamdokee-hub.github.io/gaeru-lab` 입니다.
 - 이 값으로 canonical · `og:url` · `og:image` · `twitter:image` · `sitemap.xml` 이 만들어집니다.
 - OG 이미지: 루트 `/`는 고정 `og-image.png`, 날짜 페이지 `/YYYY-MM-DD/`는 `og/YYYY-MM-DD.png` (없으면 `og-image.png` 로 자동 대체). 날짜 페이지의 `og:title`·`og:description`·`twitter:*` 도 그날의 T/F 질문·보기로 맞춥니다.
-- 페이지 안의 오디오·개인정보처리방침 링크는 **상대 경로**라서 `/mbti-briefing/` 하위 경로에서 동작합니다:
+- 페이지 안의 오디오·개인정보처리방침 링크는 **상대 경로**라서 `/gaeru-lab/` 하위 경로에서 동작합니다:
   - 루트: `audio/2026-12-26/…`, `privacy.html`
   - 날짜 페이지: `../audio/2026-12-26/…`, `../privacy.html`, `../index.html`
 
@@ -125,7 +125,7 @@ python3 live-check-v4/verify_v4.py local                        # v4(12문항 ·
 
 ## 고정 주소 하루 합본 오디오 — `audio/today.mp3`
 
-- **고정 URL**: https://iamdokee-hub.github.io/mbti-briefing/audio/today.mp3
+- **고정 URL**: https://iamdokee-hub.github.io/gaeru-lab/audio/today.mp3
 - 2026-12-26 기준: MP3 24kHz 모노 64kbps · **195.3초(3분 15초)** · **1,563,116 bytes**
 - 만드는 법: `scripts/make_audio.py`가 날짜 오디오 8개를 만든 뒤 ffmpeg concat으로 한 파일로 이어 붙임. 먼저 `audio/.today.tmp.mp3`에 만들고 크기 검사(≥10KB)를 통과했을 때만 `os.replace()`로 교체.
 - 워크플로: `make_audio.py --force` 다음 단계에서 `test -s audio/today.mp3` + `ffprobe` 길이(30초 이상) 확인. 실패하면 배포 단계로 넘어가지 않음.
@@ -134,7 +134,7 @@ python3 live-check-v4/verify_v4.py local                        # v4(12문항 ·
 ### 아이폰 단축어 자동화 아이디어 (2단계)
 
 1. 아이폰 **단축어 → 자동화 → 자동화 생성** — **알람이 중지될 때** 또는 **매일 아침**(예: 오전 7:00), "즉시 실행" 선택
-2. 동작 두 개: **URL의 내용 가져오기** → `https://iamdokee-hub.github.io/mbti-briefing/audio/today.mp3`, **사운드 재생**(또는 **오디오 재생**) → 앞 동작의 출력
+2. 동작 두 개: **URL의 내용 가져오기** → `https://iamdokee-hub.github.io/gaeru-lab/audio/today.mp3`, **사운드 재생**(또는 **오디오 재생**) → 앞 동작의 출력
 
 ## 수집 경로 — 구글 트렌드 KR RSS + 요일 테마 fallback
 
@@ -168,7 +168,7 @@ python3 live-check-v4/verify_v4.py local                        # v4(12문항 ·
 
 1. **매일 데이터 투입** — `data/YYYY-MM-DD.json`(기사 6건 + `daily_poll`)이 그날 KST 날짜로 저장소에 들어와야 그날 배포가 진행됩니다. 없으면 워크플로가 실패하고 직전 배포본이 유지됩니다.
 2. **문의 메일** — 개인정보처리방침 문의 메일은 `iamdokee@gmail.com` (사용자 공개 승인 완료).
-3. **검색 등록** — Google Search Console · 네이버 서치어드바이저에 `https://iamdokee-hub.github.io/mbti-briefing/sitemap.xml` 제출.
+3. **검색 등록** — Google Search Console · 네이버 서치어드바이저에 `https://iamdokee-hub.github.io/gaeru-lab/sitemap.xml` 제출.
 4. **AI 기본법 대응 범위 확인** — 페이지 상단·푸터·인트로 음성에 "AI가 요약한 내용입니다" 표시.
 5. **RSS·언론사 약관 확인** — 제목+짧은 요약+원문 링크만 사용 중.
 6. **방문 통계** — 무쿠키 통계 도구는 아직 연결하지 않음. 연결하면 `privacy.html` ②와 `template.html`의 이벤트 훅을 갱신.

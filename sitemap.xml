@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://iamdokee-hub.github.io/mbti-briefing/</loc>
+    <loc>https://iamdokee-hub.github.io/gaeru-lab/</loc>
     <lastmod>2026-12-26</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://iamdokee-hub.github.io/mbti-briefing/2026-12-26/</loc>
+    <loc>https://iamdokee-hub.github.io/gaeru-lab/2026-12-26/</loc>
     <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://iamdokee-hub.github.io/mbti-briefing/privacy.html</loc>
+    <loc>https://iamdokee-hub.github.io/gaeru-lab/privacy.html</loc>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>
